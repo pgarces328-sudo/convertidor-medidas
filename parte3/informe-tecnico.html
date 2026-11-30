@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Informe técnico · ConverTech — Convertidor de magnitudes físicas (ADSO 3.3.1)</title>
+<style>
+  :root{
+    --paper:#ffffff; --bg:#eef2f7; --ink:#101828; --ink-2:#475467; --ink-3:#7a8699;
+    --line:#dde4ee; --line-2:#eef2f8;
+    --teal:#0f766e; --teal-2:#0d9488; --teal-soft:#e8f5f3;
+    --blue:#1d4ed8; --blue-soft:#eef3fe;
+    --amber:#b45309; --amber-soft:#fff8ec;
+    --red:#b42318; --red-soft:#fef3f2;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    line-height:1.62;-webkit-font-smoothing:antialiased;
+  }
+  .sheet{
+    max-width:940px;margin:0 auto;background:var(--paper);
+    box-shadow:0 30px 80px -40px rgba(16,24,40,.35);
+    padding:clamp(24px,5vw,62px) clamp(20px,5vw,68px) 60px;
+  }
+  /* ---------- Portada ---------- */
+  .cover{border-bottom:2px solid var(--ink);padding-bottom:26px;margin-bottom:34px}
+  .cover__eyebrow{
+    display:flex;align-items:center;gap:10px;font-size:.72rem;font-weight:750;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--teal);margin-bottom:14px;
+  }
+  .cover__eyebrow::before{content:"";width:26px;height:2px;background:var(--teal);display:block}
+  h1.cover__title{font-size:clamp(1.6rem,3.6vw,2.35rem);line-height:1.16;letter-spacing:-.7px;margin:0 0 10px}
+  .cover__sub{font-size:1.02rem;color:var(--ink-2);max-width:62ch;margin:0 0 22px}
+  .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 22px;margin-top:6px}
+  .meta div{font-size:.82rem}
+  .meta dt{font-size:.66rem;font-weight:750;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:2px}
+  .meta dd{margin:0;font-weight:600;color:var(--ink)}
+  .meta dd .fill{display:inline-block;min-width:120px;border-bottom:1px dotted var(--ink-3);color:var(--ink-3);font-weight:500}
+  /* ---------- Estructura ---------- */
+  h2{
+    font-size:1.2rem;letter-spacing:-.3px;margin:44px 0 14px;padding-top:22px;
+    border-top:1px solid var(--line);display:flex;gap:11px;align-items:baseline;
+  }
+  h2 .n{
+    font-family:var(--mono);font-size:.82rem;font-weight:700;color:var(--teal);
+    background:var(--teal-soft);padding:3px 8px;border-radius:7px;flex:0 0 auto;
+  }
+  .cover + h2{border-top:none;margin-top:6px;padding-top:0}
+  h3{font-size:.98rem;margin:26px 0 8px;letter-spacing:-.2px}
+  h4{font-size:.86rem;margin:20px 0 6px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.08em}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 14px;padding-left:22px}
+  li{margin-bottom:6px}
+  li::marker{color:var(--teal);font-weight:700}
+  code{font-family:var(--mono);font-size:.85em;background:var(--line-2);padding:1px 5px;border-radius:5px;color:#0b3b39}
+  b,strong{font-weight:700}
+  .lead{font-size:.95rem;color:var(--ink-2)}
+  /* ---------- Tablas ---------- */
+  .tbl-wrap{overflow-x:auto;margin:14px 0 8px}
+  table.data{width:100%;border-collapse:collapse;font-size:.83rem;background:var(--paper)}
+  table.data caption{caption-side:top;text-align:left;font-size:.75rem;color:var(--ink-3);padding-bottom:8px}
+  table.data th{
+    text-align:left;font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--ink-2);background:#f3f6fb;border-bottom:1.5px solid var(--line);
+    padding:9px 10px;vertical-align:bottom;font-weight:750;
+  }
+  table.data td{padding:9px 10px;border-bottom:1px solid var(--line-2);vertical-align:top}
+  table.data tbody tr:nth-child(even) td{background:#fbfcfe}
+  table.data td code{background:transparent;padding:0;color:var(--teal);font-weight:650}
+  .t-right{text-align:right;font-family:var(--mono);white-space:nowrap}
+  .t-mono{font-family:var(--mono);white-space:nowrap}
+  .cap{font-size:.75rem;color:var(--ink-3);margin:0 0 20px}
+  .cap b{color:var(--ink-2)}
+  /* ---------- Cajas ---------- */
+  .note,.warn,.ok{
+    border-radius:12px;padding:14px 16px;margin:16px 0;font-size:.86rem;
+    border:1px solid;display:block;
+  }
+  .note{background:var(--blue-soft);border-color:#cddcfb;color:#17347e}
+  .warn{background:var(--amber-soft);border-color:#f6dfb6;color:#7a4409}
+  .ok{background:var(--teal-soft);border-color:#c4e6e1;color:#0a4c46}
+  .note b,.warn b,.ok b{display:block;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px;opacity:.85}
+  pre.code{
+    font-family:var(--mono);font-size:.76rem;line-height:1.6;
+    background:#0d1424;color:#dbe6f5;border-radius:12px;padding:16px 18px;
+    overflow-x:auto;margin:14px 0;border:1px solid #1c2740;
+  }
+  pre.code .c{color:#7f93b3}
+  pre.term{
+    font-family:var(--mono);font-size:.74rem;line-height:1.5;
+    background:#f6f8fc;border:1px solid var(--line);border-left:3px solid var(--teal);
+    border-radius:10px;padding:14px 16px;overflow-x:auto;margin:14px 0;color:#1d2939;white-space:pre;
+  }
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .panel{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fbfcfe;font-size:.84rem}
+  .panel h4{margin-top:0}
+  .panel ul{margin-bottom:0}
+  /* ---------- Wireframe del menú ---------- */
+  .wire{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:16px 0;font-size:.72rem}
+  .wire__bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f3f6fb;border-bottom:1px solid var(--line);color:var(--ink-3);font-family:var(--mono)}
+  .wire__dot{width:8px;height:8px;border-radius:50%;background:#cfd8e6}
+  .wire__body{display:grid;grid-template-columns:200px 1fr;gap:0}
+  .wire__side{padding:12px;border-right:1px dashed var(--line);display:grid;gap:6px;align-content:start;background:#fbfcfe}
+  .wire__main{padding:14px;display:grid;gap:10px}
+  .wf{border:1px dashed #b9c4d6;border-radius:7px;padding:6px 8px;color:var(--ink-2);background:#fff;display:flex;gap:7px;align-items:center}
+  .wf b{font-family:var(--mono);color:var(--teal);font-size:.72rem}
+  .wf--hi{border-style:solid;border-color:var(--teal);background:var(--teal-soft);color:#0a4c46}
+  .wf-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .wire__legend{display:flex;gap:14px;flex-wrap:wrap;padding:8px 14px;background:#fbfcfe;border-top:1px solid var(--line);color:var(--ink-3);font-size:.7rem}
+  /* ---------- Diagrama de flujo ---------- */
+  .flow{border:1px solid var(--line);border-radius:14px;padding:10px;background:#fff;margin:16px 0;overflow-x:auto}
+  .flow > svg{width:100%;min-width:680px;height:auto;display:block}
+  .legend-flow{display:flex;gap:18px;flex-wrap:wrap;font-size:.75rem;color:var(--ink-2);margin-top:10px}
+  .legend-flow span{display:inline-flex;align-items:center;gap:7px}
+  .sw{width:22px;height:14px;border-radius:3px;border:1.6px solid;display:inline-block}
+  .sw--proc{background:#f8fafc;border-color:var(--teal)}
+  .sw--dec{background:#fff7ed;border-color:#c2410c;transform:skewX(-16deg)}
+  .sw--io{background:#eff6ff;border-color:var(--blue)}
+  .sw--term{background:var(--teal);border-color:var(--teal);border-radius:8px}
+  .sw--err{background:#fef2f2;border-color:#b91c1c}
+  /* ---------- Sello de productos ---------- */
+  .check{display:grid;gap:6px;font-size:.85rem;margin:14px 0}
+  .check div{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start}
+  .check .tick{color:var(--teal);font-weight:800}
+  /* ---------- Firma ---------- */
+  .firmas{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:46px;font-size:.8rem;color:var(--ink-2)}
+  .firmas div{border-top:1px solid var(--ink);padding-top:7px}
+  @media (max-width:720px){
+    .grid-2,.wire__body,.firmas{grid-template-columns:1fr}
+    .wire__side{border-right:none;border-bottom:1px dashed var(--line)}
+  }
+  @media print{
+    body{background:#fff}
+    .sheet{box-shadow:none;max-width:none;padding:0}
+    h2{page-break-after:avoid}
+    table.data,.panel,.flow,pre{page-break-inside:avoid}
+    .no-print{display:none!important}
+    .flow{page-break-inside:avoid;overflow:visible}
+    .flow > svg{max-height:242mm;width:auto;max-width:100%;margin:0 auto}
+    .cover__title{font-size:1.7rem}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <!-- ================= PORTADA ================= -->
+  <header class="cover">
+    <div class="cover__eyebrow">Informe técnico · Productos 3, 4, 5 y 6</div>
+    <h1 class="cover__title">ConverTech: convertidor de magnitudes físicas</h1>
+    <p class="cover__sub">
+      Análisis del problema, diseño del algoritmo, diagrama de flujo y prototipo funcional de una
+      herramienta que unifica unidades de medida para una empresa de soporte tecnológico.
+    </p>
+    <dl class="meta">
+      <div><dt>Programa</dt><dd>Análisis y Desarrollo de Software (ADSO)</dd></div>
+      <div><dt>Actividad</dt><dd>3.3.1 · Taller de aprendizaje</dd></div>
+      <div><dt>Área</dt><dd>Física aplicada al ADSO</dd></div>
+      <div><dt>Aprendiz</dt><dd><span class="fill">nombre completo</span></dd></div>
+      <div><dt>Instructora</dt><dd><span class="fill">nombre</span></dd></div>
+      <div><dt>Fecha</dt><dd>30 de noviembre de 2026</dd></div>
+      <div><dt>Modalidad</dt><dd>Trabajo individual</dd></div>
+      <div><dt>Herramientas</dt><dd>HTML · CSS · JavaScript · Python 3</dd></div>
+    </dl>
+  </header>
+
+  <!-- ================= 1. ANÁLISIS ================= -->
+  <h2><span class="n">01</span> Análisis del problema y solución propuesta</h2>
+
+  <h3>1.1 Situación problema</h3>
+  <p class="lead">
+    Una empresa de soporte tecnológico recibe información técnica de computadores, cables, espacios de
+    trabajo y equipos provenientes de distintas fuentes y fabricantes. Unos proveedores reportan longitudes
+    en pies, otros en metros; las fichas de equipos llegan en libras o en kilogramos; los registros de
+    funcionamiento mezclan horas, minutos y segundos; y las lecturas térmicas se reportan en °C, °F o K.
+  </p>
+
+  <h3>1.2 Problema detectado</h3>
+  <ul>
+    <li><b>Datos heterogéneos:</b> el mismo tipo de información llega en unidades del SI y del sistema inglés.</li>
+    <li><b>Cálculo manual propenso a errores:</b> un factor mal aplicado puede duplicar o reducir diez veces una medida.</li>
+    <li><b>Casos especiales ignorados:</b> la temperatura no se convierte por factor multiplicativo, requiere fórmulas.</li>
+    <li><b>Sin control de datos:</b> se aceptan valores no numéricos, negativos imposibles o unidades incompatibles.</li>
+    <li><b>Pérdida de tiempo:</b> cada técnico repite conversiones en calculadora u hojas de cálculo dispersas.</li>
+  </ul>
+
+  <h3>1.3 Solución propuesta</h3>
+  <p>
+    <b>ConverTech</b> es un simulador que centraliza la conversión de las seis magnitudes del taller
+    (longitud, área, volumen, masa, tiempo y temperatura) en una sola herramienta, con dos implementaciones
+    del mismo algoritmo: una <b>aplicación web</b> y una <b>aplicación de consola en Python</b>. Ambas
+    comparten las mismas reglas de negocio: factores de conversión del SI, fórmulas especiales para
+    temperatura, validación estricta de entradas y salida con el símbolo de la unidad.
+  </p>
+  <div class="grid-2">
+    <div class="panel">
+      <h4>Requerimientos funcionales</h4>
+      <ul>
+        <li>RF1 · Seleccionar la magnitud física (6 opciones).</li>
+        <li>RF2 · Ingresar el valor numérico.</li>
+        <li>RF3 · Elegir unidad de origen y de destino.</li>
+        <li>RF4 · Ejecutar la conversión y mostrar el resultado con su símbolo.</li>
+        <li>RF5 · Repetir conversiones sin reiniciar.</li>
+        <li>RF6 · Conservar un historial de la sesión.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Requerimientos no funcionales</h4>
+      <ul>
+        <li>RNF1 · Validación de datos no numéricos, negativos y unidades incompatibles.</li>
+        <li>RNF2 · Resultados verificables: se muestra el paso a paso del cálculo.</li>
+        <li>RNF3 · Interfaz clara, responsive y accesible (teclado, lectores de pantalla).</li>
+        <li>RNF4 · Cero dependencias externas: funciona sin internet.</li>
+        <li>RNF5 · Código modular, comentado y reutilizable.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>1.4 Alcance</h3>
+  <p>
+    La herramienta cubre las magnitudes y unidades solicitadas en el taller. Queda fuera del alcance la
+    conversión de magnitudes derivadas (velocidad, presión, energía), la persistencia en base de datos y la
+    integración con sensores reales; no obstante, la arquitectura por catálogo de magnitudes permite
+    agregarlas sin reescribir el motor de cálculo.
+  </p>
+
+  <!-- ================= 2. TABLA ================= -->
+  <h2><span class="n">02</span> Tabla de magnitudes, unidades y factores de conversión</h2>
+  <p>Producto 2 del taller, diligenciado a partir del material de estudio y del cuaderno de apuntes.</p>
+
+  <div class="tbl-wrap">
+    <table class="data">
+      <caption><b>Tabla 1.</b> Planificación de unidades y equivalencias incluidas en el simulador.</caption>
+      <thead>
+        <tr><th style="width:15%">Magnitud</th><th style="width:32%">Unidades incluidas</th><th>Equivalencias / factores</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Longitud</b></td>
+          <td>Milímetro (mm), centímetro (cm), metro (m), kilómetro (km), pulgada (in), pie (ft)</td>
+          <td class="t-mono">1 cm = 10 mm · 1 m = 100 cm = 1.000 mm · 1 km = 1.000 m<br>1 in = 2,54 cm · 1 ft = 12 in · 1 ft = 0,3048 m · 1 m = 3,2808 ft</td>
+        </tr>
+        <tr>
+          <td><b>Área</b></td>
+          <td>Metro cuadrado (m²), centímetro cuadrado (cm²), pulgada cuadrada (in²), pie cuadrado (ft²)</td>
+          <td class="t-mono">1 m² = 10.000 cm² · 1 in² = 6,4516 cm²<br>1 ft² = 144 in² · 1 ft² = 0,092903 m²<br>1 m² = 10,7639 ft²</td>
+        </tr>
+        <tr>
+          <td><b>Volumen</b></td>
+          <td>Metro cúbico (m³), litro (L), mililitro (mL), pie cúbico (ft³), galón US (gal)</td>
+          <td class="t-mono">1 m³ = 1.000 L · 1 L = 1.000 mL<br>1 ft³ = 0,0283168 m³ · 1 ft³ = 28,3168 L<br>1 m³ = 35,3147 ft³ · 1 gal = 3,7854 L</td>
+        </tr>
+        <tr>
+          <td><b>Masa</b></td>
+          <td>Kilogramo (kg), gramo (g), miligramo (mg), libra (lb), onza (oz)</td>
+          <td class="t-mono">1 kg = 1.000 g · 1 g = 1.000 mg<br>1 lb = 16 oz · 1 oz = 28,3495 g<br>1 lb = 0,453592 kg · 1 kg = 2,2046 lb</td>
+        </tr>
+        <tr>
+          <td><b>Tiempo</b></td>
+          <td>Segundo (s), milisegundo (ms), minuto (min), hora (h)</td>
+          <td class="t-mono">1 s = 1.000 ms · 1 min = 60 s<br>1 h = 60 min · 1 h = 3.600 s</td>
+        </tr>
+        <tr>
+          <td><b>Temperatura</b></td>
+          <td>Grado Celsius (°C), grado Fahrenheit (°F), kelvin (K)</td>
+          <td class="t-mono">°F = (°C × 1,8) + 32 · °C = (°F − 32) ÷ 1,8<br>K = °C + 273,15 · °C = K − 273,15</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="cap"><b>Nota de precisión (Tabla 1):</b> se adoptaron los valores exactos por definición internacional
+    (<code>1 in = 0,0254 m</code>, <code>1 ft = 0,3048 m</code>, <code>1 lb = 0,45359237 kg</code>,
+    <code>1 gal US = 3,785411784 L</code>), de modo que los resultados sean reproducibles.</p>
+
+  <h3>2.1 Observaciones sobre el cuaderno de apuntes</h3>
+  <ul>
+    <li><b>Corrección de símbolo:</b> en el apunte aparece «Kilómetro (Kg)»; el símbolo correcto es <b>km</b>,
+      ya que <b>kg</b> corresponde al kilogramo (masa). Se corrigió en la herramienta.</li>
+    <li><b>Redondeo:</b> el apunte indica <code>1 m = 3,281 ft</code>; el valor exacto es 3,28084 ft. El software
+      usa el factor exacto y redondea solo al mostrar el resultado, para no acumular error.</li>
+    <li><b>Temperatura:</b> se confirma que no se convierte multiplicando, sino aplicando las fórmulas del apunte.</li>
+  </ul>
+
+  <h3>2.2 Factores internos del motor de cálculo</h3>
+  <p>
+    El motor normaliza cada magnitud a su <b>unidad base del SI</b>. Toda unidad guarda un factor
+    <code>f</code> que indica cuántas unidades base representa:
+  </p>
+  <div class="tbl-wrap">
+    <table class="data">
+      <caption><b>Tabla 2.</b> Factores internos respecto a la unidad base de cada magnitud.</caption>
+      <thead><tr><th>Magnitud (base)</th><th>Factores <code>f</code> por unidad</th><th>Fórmula aplicada</th></tr></thead>
+      <tbody>
+        <tr><td>Longitud (<code>m</code>)</td><td class="t-mono">m 1 · mm 0,001 · cm 0,01 · km 1.000 · in 0,0254 · ft 0,3048</td><td class="t-mono">resultado = (valor × f<sub>origen</sub>) ÷ f<sub>destino</sub></td></tr>
+        <tr><td>Área (<code>m²</code>)</td><td class="t-mono">m² 1 · cm² 0,0001 · in² 0,00064516 · ft² 0,09290304</td><td class="t-mono">idem</td></tr>
+        <tr><td>Volumen (<code>m³</code>)</td><td class="t-mono">m³ 1 · L 0,001 · mL 0,000001 · ft³ 0,0283168 · gal 0,0037854</td><td class="t-mono">idem</td></tr>
+        <tr><td>Masa (<code>kg</code>)</td><td class="t-mono">kg 1 · g 0,001 · mg 0,000001 · lb 0,45359237 · oz 0,0283495</td><td class="t-mono">idem</td></tr>
+        <tr><td>Tiempo (<code>s</code>)</td><td class="t-mono">s 1 · ms 0,001 · min 60 · h 3.600</td><td class="t-mono">idem</td></tr>
+        <tr><td>Temperatura (<code>°C</code>)</td><td class="t-mono">sin factores (magnitud no lineal)</td><td class="t-mono">paso obligatorio por °C</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="cap"><b>Ventaja del modelo:</b> con <i>n</i> unidades se obtienen las <i>n × (n − 1)</i> conversiones
+    posibles sin programar cada par; basta con un factor por unidad.</p>
+
+  <!-- ================= 3. MENÚ ================= -->
+  <h2><span class="n">03</span> Diseño del menú</h2>
+  <p>
+    El menú se diseñó con una lógica de <b>seis opciones numeradas</b> (una por magnitud) más la opción
+    <b>0 = salir</b>, tanto en consola como en la versión web, donde la misma numeración se conserva como
+    guía visual del flujo que debe seguir el usuario.
+  </p>
+
+  <pre class="term">══════════════════════════════════════════════════════════════════════════
+              CONVERTECH · CONVERTIDOR DE MAGNITUDES FÍSICAS
+══════════════════════════════════════════════════════════════════════════
+ Empresa de soporte tecnológico · unificación de unidades
+──────────────────────────────────────────────────────────────────────────
+  1. Longitud     (m, cm, km, in, ft)
+  2. Área         (m², cm², in², ft²)
+  3. Volumen      (m³, L, mL, ft³, gal)
+  4. Masa         (kg, g, mg, lb, oz)
+  5. Tiempo       (s, ms, min, h)
+  6. Temperatura  (°C, °F, K)
+  0. Salir
+──────────────────────────────────────────────────────────────────────────
+  Selecciona una magnitud: _</pre>
+
+  <h3>3.1 Pantalla de acceso y registro de usuarios</h3>
+  <p>
+    La aplicación incorpora un módulo de autenticación con dos paneles: <b>iniciar sesión</b> y
+    <b>crear cuenta</b>. Se acepta cualquier correo electrónico (Gmail, Outlook, institucional…): los
+    usuarios se registran una sola vez y quedan guardados en el navegador. La validación del formulario
+    sigue las mismas reglas del resto del sistema.
+  </p>
+  <div class="tbl-wrap">
+    <table class="data">
+      <caption><b>Tabla 3.</b> Validaciones del inicio de sesión y del registro de usuarios.</caption>
+      <thead><tr><th style="width:20%">Módulo</th><th style="width:30%">Situación</th><th style="width:26%">Control aplicado</th><th>Mensaje</th></tr></thead>
+      <tbody>
+        <tr><td><b>Sesión</b></td><td>Correo vacío o con formato inválido</td><td>Campo obligatorio + expresión regular</td><td>«El correo no tiene un formato válido (ejemplo@dominio.com).»</td></tr>
+        <tr><td><b>Sesión</b></td><td>Correo sin cuenta registrada</td><td>Búsqueda en la lista de usuarios</td><td>«No hay ninguna cuenta con ese correo. Regístrate para crearla.»</td></tr>
+        <tr><td><b>Sesión</b></td><td>Contraseña incorrecta</td><td>Comparación del hash guardado</td><td>«Contraseña incorrecta. Verifica e inténtalo de nuevo.»</td></tr>
+        <tr><td><b>Sesión</b></td><td>Acceso correcto</td><td>Sesión guardada solo si se marca “Recordarme”</td><td>«Acceso concedido. Cargando el convertidor…»</td></tr>
+        <tr><td><b>Registro</b></td><td>Nombre vacío o con menos de 3 letras</td><td>Longitud y contenido alfabético</td><td>«Escribe tu nombre completo (mínimo 3 letras).»</td></tr>
+        <tr><td><b>Registro</b></td><td>Correo ya registrado</td><td>Verificación de duplicados</td><td>«Ya existe una cuenta con ese correo. Inicia sesión o usa otro.»</td></tr>
+        <tr><td><b>Registro</b></td><td>Contraseña corta</td><td>Mínimo 6 caracteres + medidor de seguridad</td><td>«La contraseña debe tener al menos 6 caracteres.»</td></tr>
+        <tr><td><b>Registro</b></td><td>Confirmación distinta</td><td>Comparación de los dos campos</td><td>«Las contraseñas no coinciden. Vuelve a escribirla.»</td></tr>
+        <tr><td><b>Registro</b></td><td>Condiciones sin aceptar</td><td>Casilla obligatoria</td><td>«Debes aceptar el tratamiento de datos para crear la cuenta.»</td></tr>
+        <tr><td><b>Registro</b></td><td>Cuenta creada</td><td>Se agrega el usuario y se inicia sesión</td><td>«Cuenta creada correctamente. Entrando al convertidor…»</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note">
+    <b>Almacenamiento y cuenta de prueba</b>
+    Los usuarios se guardan en el navegador (<code>localStorage</code>) y la contraseña se almacena como
+    <b>hash didáctico con sal</b>: sirve para el ejercicio, pero no reemplaza un cifrado real en producción.
+    Cuenta de prueba: <code>aprendiz@adso.sena.edu.co</code> · <code>adso2026</code>, o el botón
+    «Usar cuenta de demostración».
+  </div>
+
+  <h3>3.2 Mapa de la interfaz web (v2)</h3>
+  <div class="wire" role="img" aria-label="Esquema del tablero: riel de navegación, tarjeta de conversión, tarjeta de procedimiento, tres tarjetas de resumen y panel lateral de magnitudes">
+    <div class="wire__bar"><span class="wire__dot"></span><span class="wire__dot"></span><span class="wire__dot"></span>&nbsp;convertech/index.html · sesión iniciada</div>
+    <div class="wire__body" style="grid-template-columns:70px 1fr 190px">
+      <div class="wire__side" style="align-content:center;gap:8px">
+        <div class="wf" style="justify-content:center"><b>A</b></div>
+        <div class="wf wf--hi" style="justify-content:center"><b>B1</b></div>
+        <div class="wf" style="justify-content:center"><b>B2</b></div>
+        <div class="wf" style="justify-content:center"><b>B3</b></div>
+        <div class="wf" style="justify-content:center"><b>B4</b></div>
+        <div class="wf" style="justify-content:center"><b>C</b></div>
+      </div>
+      <div class="wire__main">
+        <div class="wf-row" style="grid-template-columns:1fr auto">
+          <div class="wf"><b>D</b> Título de la vista</div>
+          <div class="wf"><b>E</b> Magnitud activa · usuario</div>
+        </div>
+        <div class="wf-row" style="grid-template-columns:1.5fr 1fr">
+          <div class="wf wf--hi" style="display:grid;gap:4px;align-content:start">
+            <b>F</b> Tarjeta “Conversión” (morada)
+            <span style="font-size:.68rem;color:#0a4c46">1 Valor · 2 Origen · 3 Destino · 4 Resultado · 5 Botones</span>
+          </div>
+          <div class="wf" style="display:grid;gap:4px;align-content:start">
+            <b>G</b> Tarjeta “Procedimiento” (rosa)
+            <span style="font-size:.68rem">paso 1 · paso 2 · equivalencia</span>
+          </div>
+        </div>
+        <div class="wf-row" style="grid-template-columns:1fr 1fr 1fr">
+          <div class="wf"><b>H</b> Magnitud actual</div>
+          <div class="wf"><b>I</b> Precisión</div>
+          <div class="wf"><b>J</b> Historial</div>
+        </div>
+      </div>
+      <div class="wire__side" style="border-right:none;border-left:1px dashed var(--line);background:#fbfcfe">
+        <div class="wf wf--hi"><b>K</b> Menú “Magnitudes” (1–6)</div>
+        <div class="wf"><b>L</b> Casos rápidos</div>
+      </div>
+    </div>
+    <div class="wire__legend">
+      <span><b>A</b> marca · <b>B1–B4</b> riel de navegación · <b>C</b> cerrar sesión</span>
+      <span><b>F</b> entrada y salida · <b>G</b> proceso paso a paso</span>
+    </div>
+  </div>
+  <p class="cap"><b>Figura 1.</b> Riel morado de navegación (convertidor, equivalencias, historial y diseño del
+    algoritmo), tarjeta morada para la entrada y el resultado, tarjeta rosa para el proceso y panel lateral
+    con el menú de magnitudes.</p>
+
+  <h3>3.3 Reglas del menú</h3>
+  <ul>
+    <li>Solo se aceptan opciones <b>0 a 6</b>; cualquier otro dato muestra «Opción inválida» y repite el menú.</li>
+    <li>Al elegir una magnitud, se listan <b>únicamente sus unidades válidas</b>: así se evita mezclar m con kg.</li>
+    <li>Las unidades se eligen por número en consola y con lista desplegable en la versión web.</li>
+    <li>La opción <b>0</b> cierra el programa mostrando el resumen de conversiones realizadas.</li>
+  </ul>
+
+  <h3>3.4 Funciones interactivas y su verificación</h3>
+  <p>Además del cálculo, la aplicación se sometió a una batería automatizada de <b>37 comprobaciones</b> con Playwright sobre el archivo HTML final, con <b>0 fallas</b> y <b>0 errores de JavaScript</b>. Cada función tiene una prueba que la ejercita y verifica su resultado:</p>
+  <div class="tbl-wrap">
+    <table class="data">
+      <caption><b>Tabla 4.</b> Funciones de la interfaz verificadas automáticamente (37/37 correctas).</caption>
+      <thead><tr><th style="width:22%">Grupo</th><th style="width:44%">Qué se comprueba</th><th>Resultado</th></tr></thead>
+      <tbody>
+        <tr><td><b>Acceso</b></td><td>Correo no registrado, clave incorrecta, cuenta demo, ver/ocultar contraseña.</td><td>✔ 4/4</td></tr>
+        <tr><td><b>Registro</b></td><td>Medidor de seguridad de la clave y creación de cuenta con ingreso directo.</td><td>✔ 2/2</td></tr>
+        <tr><td><b>Recuperación</b></td><td>Panel, correo inexistente, cambio de clave y nuevo ingreso con la clave actualizada.</td><td>✔ 4/4</td></tr>
+        <tr><td><b>Menú del avatar</b></td><td>Abrir, mostrar nombre y correo de la sesión, cerrar con <span class="t-mono">Esc</span>.</td><td>✔ 3/3</td></tr>
+        <tr><td><b>Selector de magnitud</b></td><td>Desplegable del encabezado, 6 magnitudes listadas y cambio real de magnitud.</td><td>✔ 3/3</td></tr>
+        <tr><td><b>Conversión</b></td><td>Convertir, invertir unidades, copiar resultado, preparar nueva conversión y 4 niveles de precisión.</td><td>✔ 5/5</td></tr>
+        <tr><td><b>Casos rápidos</b></td><td>Se listan 4 ejemplos y al pulsarlos cargan valor y unidades en el formulario.</td><td>✔ 2/2</td></tr>
+        <tr><td><b>Navegación</b></td><td>Las 4 vistas del riel (convertidor, equivalencias, historial, diseño) abren su contenido.</td><td>✔ 4/4</td></tr>
+        <tr><td><b>Tabla de equivalencias</b></td><td>Clic (o <span class="t-mono">Enter</span>) en una fila fija esa unidad como destino y vuelve al convertidor.</td><td>✔ 1/1</td></tr>
+        <tr><td><b>Historial</b></td><td>Registros guardados, reutilizar una conversión, eliminar una fila, exportar a archivo y limpiar todo.</td><td>✔ 5/5</td></tr>
+        <tr><td><b>Vistas de diseño</b></td><td>Las 4 pestañas del producto 4 y el atajo «Ver todo» de la mini tarjeta.</td><td>✔ 2/2</td></tr>
+        <tr><td><b>Sesión</b></td><td>Cierre de sesión tanto desde el riel como desde el menú del avatar.</td><td>✔ 2/2</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note"><b>Nota de alcance:</b> al ser una aplicación 100 % local, los usuarios registrados y el historial se almacenan en el <span class="t-mono">localStorage</span> del navegador (claves <span class="t-mono">convertech-usuarios</span>, <span class="t-mono">convertech-sesion</span> y <span class="t-mono">convertech-hist</span>). No viajan a ningún servidor: cada dispositivo conserva su propia información, lo cual es coherente con un prototipo académico sin backend.</p>
+
+  <!-- ================= 4. VARIABLES ================= -->
+  <h2><span class="n">04</span> Variables, datos de entrada, proceso y salida</h2>
+  <p>
+    Las variables se nombraron en español y con una única responsabilidad, siguiendo la convención
+    <code>snake_case</code> en Python y <code>camelCase</code> en JavaScript.
+  </p>
+
+  <div class="tbl-wrap">
+    <table class="data">
+      <caption><b>Tabla 5.</b> Diccionario de datos: entrada, proceso y salida.</caption>
+      <thead>
+        <tr><th style="width:17%">Variable</th><th style="width:8%">Tipo</th><th style="width:15%">Dominio / rango</th><th style="width:30%">Validación aplicada</th><th>Descripción</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>magnitud</code></td><td>entero</td><td>0 … 6</td><td>Debe estar en el rango; si no, «Opción inválida»</td><td>Magnitud elegida en el menú (0 = salir)</td></tr>
+        <tr><td><code>valor</code></td><td>decimal</td><td>≥ 0 (temperatura ≥ −273,15 °C)</td><td>Numérico, no vacío, no negativo, sobre el cero absoluto</td><td>Cantidad que se desea convertir</td></tr>
+        <tr><td><code>unidad_origen</code></td><td>texto</td><td>Unidades de la magnitud</td><td>Debe pertenecer a la magnitud seleccionada</td><td>Unidad de entrada</td></tr>
+        <tr><td><code>unidad_destino</code></td><td>texto</td><td>Unidades de la magnitud</td><td>Pertenece a la magnitud; si es igual al origen, no se convierte</td><td>Unidad de salida</td></tr>
+        <tr><td><code>factor_origen</code></td><td>decimal</td><td>&gt; 0</td><td>Consultado en el catálogo, nunca digitado por el usuario</td><td>Equivalencia de la unidad de origen en la base</td></tr>
+        <tr><td><code>factor_destino</code></td><td>decimal</td><td>&gt; 0</td><td>Igual que el anterior</td><td>Equivalencia de la unidad de destino en la base</td></tr>
+        <tr><td><code>valor_en_base</code></td><td>decimal</td><td>≥ 0</td><td>Resultado intermedio del Paso 1</td><td>Valor expresado en la unidad base del SI</td></tr>
+        <tr><td><code>resultado</code></td><td>decimal</td><td>≥ 0</td><td>Se redondea solo al mostrar</td><td>Valor convertido a la unidad de destino</td></tr>
+        <tr><td><code>decimales</code></td><td>texto/entero</td><td>auto, 2, 3, 4, 6</td><td>Lista cerrada en la interfaz</td><td>Precisión de la salida</td></tr>
+        <tr><td><code>otra_conversion</code></td><td>carácter</td><td>s / n</td><td>Se interpreta sin distinguir mayúsculas</td><td>Controla la repetición del ciclo</td></tr>
+        <tr><td><code>historial</code></td><td>lista</td><td>0 … 12 registros</td><td>Solo almacena conversiones válidas</td><td>Memoria de la sesión para reutilizar</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4.1 Entradas → proceso → salida</h3>
+  <div class="grid-2">
+    <div class="panel">
+      <h4>Entrada</h4>
+      <ul>
+        <li>Magnitud (menú 1–6).</li>
+        <li>Valor numérico (coma o punto decimal).</li>
+        <li>Unidad de origen y unidad de destino.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Salida</h4>
+      <ul>
+        <li>Resultado con su símbolo: <code>15 ft = 4,572 m</code>.</li>
+        <li>Procedimiento con los factores aplicados.</li>
+        <li>Mensajes de error claros cuando el dato no es válido.</li>
+        <li>Historial de la sesión.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ================= 5. PROCESO ================= -->
+  <h2><span class="n">05</span> Proceso: algoritmo y fórmulas</h2>
+
+  <h3>5.1 Pseudocódigo (idéntico en web y consola)</h3>
+  <pre class="code"><span class="c">// ConverTech · algoritmo general de conversión</span>
+INICIO
+  definir catalogo = {magnitudes, unidades, factores}
+  historial ← lista vacía
+  REPETIR
+      mostrar menú (1 Longitud … 6 Temperatura, 0 Salir)
+      LEER opcion
+      SI opcion = 0 ENTONCES
+          mostrar resumen; SALIR
+      FIN SI
+      SI opcion NO es válida ENTONCES
+          mostrar "Opción inválida"; CONTINUAR
+      FIN SI
+
+      magnitud ← catalogo[opcion]
+      mostrar unidades de la magnitud
+      LEER unidad_origen, valor, unidad_destino
+      SI valor no es numérico ENTONCES mostrar "Dato no numérico"; CONTINUAR
+      SI valor &lt; 0 y magnitud ≠ temperatura ENTONCES mostrar "No admite negativos"; CONTINUAR
+      SI magnitud = temperatura y a_celsius(valor) &lt; −273,15 ENTONCES
+          mostrar "Bajo el cero absoluto"; CONTINUAR
+      FIN SI
+
+      <span class="c">// --- cálculo ---</span>
+      SI magnitud = temperatura ENTONCES
+          celsius ← a_celsius(valor, unidad_origen)
+          resultado ← desde_celsius(celsius, unidad_destino)
+      SI NO
+          factor_origen  ← catalogo.factor(unidad_origen)
+          factor_destino ← catalogo.factor(unidad_destino)
+          valor_en_base  ← valor × factor_origen
+          resultado      ← valor_en_base ÷ factor_destino
+      FIN SI
+
+      mostrar resultado con su símbolo y el paso a paso
+      agregar al historial
+      PREGUNTAR "¿otra conversión?"  → si "n", terminar
+  FIN REPETIR
+FIN</pre>
+
+  <h3>5.2 Fórmulas utilizadas</h3>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th style="width:26%">Caso</th><th>Expresión</th><th style="width:30%">Ejemplo verificado</th></tr></thead>
+      <tbody>
+        <tr><td>Magnitudes lineales (longitud, área, volumen, masa, tiempo)</td>
+            <td class="t-mono">resultado = (valor × f<sub>origen</sub>) ÷ f<sub>destino</sub></td>
+            <td class="t-mono">15 ft → m: (15 × 0,3048) ÷ 1 = <b>4,572 m</b></td></tr>
+        <tr><td>Celsius → Fahrenheit</td><td class="t-mono">°F = (°C × 1,8) + 32</td><td class="t-mono">75 °C → <b>167 °F</b></td></tr>
+        <tr><td>Fahrenheit → Celsius</td><td class="t-mono">°C = (°F − 32) ÷ 1,8</td><td class="t-mono">77 °F → <b>25 °C</b></td></tr>
+        <tr><td>Celsius ↔ Kelvin</td><td class="t-mono">K = °C + 273,15 &nbsp;·&nbsp; °C = K − 273,15</td><td class="t-mono">350 K → <b>76,85 °C</b></td></tr>
+        <tr><td>Conversión entre °F y K</td><td class="t-mono">siempre pasa por °C (dos pasos)</td><td class="t-mono">300 K → <b>80,33 °F</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="warn">
+    <b>Consideración especial</b>
+    La temperatura no se convierte multiplicando: es una escala con orígenes distintos. Por eso el motor
+    obliga a pasar por Celsius antes de llegar a cualquier otra unidad y rechaza valores por debajo de
+    −273,15 °C (cero absoluto).
+  </div>
+
+  <h3>5.3 Validación aplicada (resumen)</h3>
+  <div class="tbl-wrap">
+    <table class="data">
+      <thead><tr><th style="width:34%">Situación</th><th style="width:30%">Control</th><th>Mensaje al usuario</th></tr></thead>
+      <tbody>
+        <tr><td>Opción de menú fuera de rango o texto</td><td>Comparación con el catálogo</td><td>«Opción inválida: digita un número del 0 al 6.»</td></tr>
+        <tr><td>Campo vacío</td><td>Longitud de la cadena</td><td>«El campo no puede quedar vacío.»</td></tr>
+        <tr><td>Dato no numérico (<code>abc</code>, <code>12x</code>)</td><td>Conversión con control de excepción / expresión regular</td><td>«"abc" no es un número válido.»</td></tr>
+        <tr><td>Negativo en longitud, área, volumen, masa o tiempo</td><td>Comparación con 0</td><td>«La longitud no admite cantidades negativas.»</td></tr>
+        <tr><td>Temperatura bajo el cero absoluto</td><td>Comparación en °C</td><td>«Valor por debajo del cero absoluto (−273,15 °C).»</td></tr>
+        <tr><td>Unidad ajena a la magnitud (m → kg)</td><td>Pertenencia al catálogo de la magnitud</td><td>«Unidad incompatible con la magnitud elegida.»</td></tr>
+        <tr><td>Origen = destino</td><td>Comparación de símbolos</td><td>«Misma unidad: sin cambios.» (no se registra en historial)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ================= 6. DIAGRAMA DE FLUJO ================= -->
+  <h2><span class="n">06</span> Diagrama de flujo</h2>
+  <p>Representación del algoritmo completo, incluidas las rutas de validación y el ciclo de repetición.</p>
+
+  <div class="flow">
+    <svg viewBox="0 0 1010 1880" width="100%"
+         xmlns="http://www.w3.org/2000/svg" role="img"
+         aria-label="Diagrama de flujo del convertidor ConverTech">
+      <defs>
+        <marker id="arw" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+        </marker>
+        
+      </defs>
+
+      <!-- ===== Columna principal ===== -->
+      <rect x="300" y="20" width="160" height="50" rx="25" fill="#0f766e" stroke="#0f766e" stroke-width="1.7" />
+      <text x="380" y="50" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="600">INICIO</text>
+
+      <rect x="230" y="104" width="300" height="66" rx="10" fill="#f8fafc" stroke="#0f766e" stroke-width="1.7" />
+      <text x="380" y="131" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle" font-weight="600">Definir magnitudes, unidades</text>
+      <text x="380" y="149" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle" font-weight="600">y factores de conversión</text>
+
+      <rect x="230" y="204" width="300" height="66" rx="10" fill="#f8fafc" stroke="#0f766e" stroke-width="1.7" />
+      <text x="380" y="231" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle" font-weight="600">Mostrar menú de magnitudes</text>
+      <text x="380" y="249" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle" font-weight="600">(1 a 6) y opción 0 = Salir</text>
+
+      <polygon points="380,304 510,362 380,420 250,362" fill="#fff7ed" stroke="#c2410c" stroke-width="1.7" />
+      <text x="380" y="358" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">¿Opción</text>
+      <text x="380" y="374" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">válida (0-6)?</text>
+
+      <polygon points="380,454 495,510 380,566 265,510" fill="#fff7ed" stroke="#c2410c" stroke-width="1.7" />
+      <text x="380" y="506" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">¿Opción</text>
+      <text x="380" y="522" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">= 0 salir?</text>
+
+      <polygon points="255,600 535,600 515,662 235,662" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.7" />
+      <text x="380" y="636" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle" font-weight="600">Leer valor numérico</text>
+
+      <polygon points="380,696 510,754 380,812 250,754" fill="#fff7ed" stroke="#c2410c" stroke-width="1.7" />
+      <text x="380" y="750" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">¿El dato es</text>
+      <text x="380" y="766" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">numérico?</text>
+
+      <polygon points="380,846 520,904 380,962 240,904" fill="#fff7ed" stroke="#c2410c" stroke-width="1.7" />
+      <text x="380" y="900" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">¿Valor dentro del</text>
+      <text x="380" y="916" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">rango permitido?</text>
+
+      <rect x="230" y="996" width="300" height="74" rx="10" fill="#f8fafc" stroke="#0f766e" stroke-width="1.7" />
+      <text x="380" y="1020" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle" font-weight="600">Mostrar unidades de la</text>
+      <text x="380" y="1038" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle" font-weight="600">magnitud y leer unidad</text>
+      <text x="380" y="1056" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle" font-weight="600">de origen y de destino</text>
+
+      <polygon points="380,1104 530,1162 380,1220 230,1162" fill="#fff7ed" stroke="#c2410c" stroke-width="1.7" />
+      <text x="380" y="1158" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">¿Unidades válidas</text>
+      <text x="380" y="1174" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">y distintas?</text>
+
+      <polygon points="380,1254 510,1312 380,1370 250,1312" fill="#fff7ed" stroke="#c2410c" stroke-width="1.7" />
+      <text x="380" y="1308" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">¿Es</text>
+      <text x="380" y="1324" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">temperatura?</text>
+
+      <rect x="230" y="1424" width="300" height="76" rx="10" fill="#f8fafc" stroke="#0f766e" stroke-width="1.7" />
+      <text x="380" y="1448" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle" font-weight="600">Convertir con factores:</text>
+      <text x="380" y="1466" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle" font-weight="600">valor × factor_origen y luego</text>
+      <text x="380" y="1484" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle" font-weight="600">÷ factor_destino</text>
+
+      <rect x="230" y="1534" width="300" height="66" rx="10" fill="#f8fafc" stroke="#0f766e" stroke-width="1.7" />
+      <text x="380" y="1561" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle" font-weight="600">Mostrar resultado con</text>
+      <text x="380" y="1579" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle" font-weight="600">su símbolo de unidad</text>
+
+      <polygon points="380,1634 515,1692 380,1750 245,1692" fill="#fff7ed" stroke="#c2410c" stroke-width="1.7" />
+      <text x="380" y="1688" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">¿Realizar otra</text>
+      <text x="380" y="1704" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">conversión?</text>
+
+      <rect x="300" y="1784" width="160" height="50" rx="25" fill="#0f766e" stroke="#0f766e" stroke-width="1.7" />
+      <text x="380" y="1814" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="600">FIN</text>
+
+      <!-- ===== Fórmulas de temperatura (rama derecha) ===== -->
+      <rect x="640" y="1272" width="300" height="76" rx="10" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.7" stroke-dasharray="6 4" />
+      <text x="790" y="1296" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle" font-weight="600">Aplicar fórmulas especiales</text>
+      <text x="790" y="1314" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle" font-weight="600">°F=(°C×1,8)+32 · K=°C+273,15</text>
+      <text x="790" y="1332" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="10.5" fill="#7a8699" text-anchor="middle" font-weight="600">paso obligatorio por °C</text>
+
+      <!-- ===== Cajas de error ===== -->
+      <rect x="640" y="332" width="300" height="60" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.7" />
+      <text x="790" y="358" fill="#b91c1c" font-size="12" font-weight="700" text-anchor="middle">Mostrar «Opción inválida»</text>
+      <text x="790" y="376" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="10.5" fill="#7a8699" text-anchor="middle" font-weight="600">volver al menú</text>
+
+      <rect x="640" y="724" width="300" height="60" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.7" />
+      <text x="790" y="750" fill="#b91c1c" font-size="12" font-weight="700" text-anchor="middle">Mostrar «El dato no es</text>
+      <text x="790" y="768" fill="#b91c1c" font-size="12" font-weight="700" text-anchor="middle">un número válido»</text>
+
+      <rect x="640" y="874" width="300" height="60" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.7" />
+      <text x="790" y="900" fill="#b91c1c" font-size="12" font-weight="700" text-anchor="middle">Mostrar «Valor fuera de</text>
+      <text x="790" y="918" fill="#b91c1c" font-size="12" font-weight="700" text-anchor="middle">rango / bajo cero absoluto»</text>
+
+      <rect x="640" y="1132" width="300" height="60" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.7" />
+      <text x="790" y="1158" fill="#b91c1c" font-size="12" font-weight="700" text-anchor="middle">Mostrar «Unidades</text>
+      <text x="790" y="1176" fill="#b91c1c" font-size="12" font-weight="700" text-anchor="middle">incompatibles»</text>
+
+      <!-- ===== Arrows: columna principal ===== -->
+      <path d="M380,70 V100" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+      <path d="M380,170 V200" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+      <path d="M380,270 V300" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+      <path d="M380,420 V450" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+      <path d="M380,566 V596" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+      <path d="M380,662 V692" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+      <path d="M380,812 V842" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+      <path d="M380,962 V992" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+      <path d="M380,1070 V1100" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+      <path d="M380,1220 V1250" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+      <path d="M380,1370 V1420" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+      <path d="M380,1500 V1530" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+      <path d="M380,1600 V1630" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+      <path d="M380,1750 V1780" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+
+      <!-- ===== Arrows: ramas de error ===== -->
+      <path d="M510,362 H636" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+      <path d="M510,754 H636" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+      <path d="M520,904 H636" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+      <path d="M530,1162 H636" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+
+      <!-- retorno de errores al menú -->
+      <path d="M940,362 H955" fill="none" stroke="#334155" stroke-width="1.6" />
+      <path d="M940,754 H955" fill="none" stroke="#334155" stroke-width="1.6" />
+      <path d="M940,904 H955" fill="none" stroke="#334155" stroke-width="1.6" />
+      <path d="M940,1162 H955" fill="none" stroke="#334155" stroke-width="1.6" />
+      <path d="M955,1162 V237" fill="none" stroke="#334155" stroke-width="1.6" />
+      <path d="M955,237 H536" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+
+      <!-- ===== Rama salir ===== -->
+      <path d="M495,510 H612 V1809 H466" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+
+      <!-- ===== Rama temperatura ===== -->
+      <path d="M510,1312 H636" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+      <path d="M790,1348 V1567 H623 A9,9 0 0 0 605,1567 H536" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+
+      <!-- ===== Retorno del ciclo ===== -->
+      <path d="M245,1692 H165 V237 H226" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arw)" />
+
+      <!-- ===== Etiquetas Sí / No ===== -->
+      <text x="392" y="444" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="11" fill="#334155" font-weight="700" text-anchor="middle">Sí</text>
+      <text x="392" y="592" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="11" fill="#334155" font-weight="700" text-anchor="middle">No</text>
+      <text x="392" y="836" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="11" fill="#334155" font-weight="700" text-anchor="middle">Sí</text>
+      <text x="392" y="986" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="11" fill="#334155" font-weight="700" text-anchor="middle">Sí</text>
+      <text x="392" y="1244" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="11" fill="#334155" font-weight="700" text-anchor="middle">Sí</text>
+      <text x="392" y="1404" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="11" fill="#334155" font-weight="700" text-anchor="middle">No</text>
+      <text x="392" y="1776" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="11" fill="#334155" font-weight="700" text-anchor="middle">No</text>
+      <text x="532" y="500" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="11" fill="#334155" font-weight="700" text-anchor="middle">Sí</text>
+      <text x="556" y="352" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="11" fill="#334155" font-weight="700" text-anchor="middle">No</text>
+      <text x="556" y="744" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="11" fill="#334155" font-weight="700" text-anchor="middle">No</text>
+      <text x="562" y="894" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="11" fill="#334155" font-weight="700" text-anchor="middle">No</text>
+      <text x="568" y="1152" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="11" fill="#334155" font-weight="700" text-anchor="middle">No</text>
+      <text x="556" y="1302" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="11" fill="#334155" font-weight="700" text-anchor="middle">Sí</text>
+      <text x="234" y="1678" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="11" fill="#334155" font-weight="700" text-anchor="middle">Sí</text>
+      <text x="973" y="470" transform="rotate(-90 973 470)" font-size="10.5" fill="#7a8699" font-weight="600" text-anchor="middle">retorno al menú</text>
+    </svg>
+  </div>
+
+  <div class="legend-flow">
+    <span><i class="sw sw--term"></i> Inicio / fin</span>
+    <span><i class="sw sw--proc"></i> Proceso / cálculo</span>
+    <span><i class="sw sw--io"></i> Entrada / salida de datos</span>
+    <span><i class="sw sw--dec"></i> Decisión</span>
+    <span><i class="sw sw--err"></i> Mensaje de validación</span>
+  </div>
+  <p class="cap"><b>Figura 2.</b> Diagrama de flujo del convertidor. Las ramas rojas representan la validación de
+    datos y regresan al menú; la rama verde punteada corresponde a la consideración especial de temperatura.</p>
+
+  <!-- ================= 7. SALIDA ================= -->
+  <h2><span class="n">07</span> Salidas y repetición</h2>
+  <p>Cada ejecución imprime el procedimiento y el resultado final con su símbolo de unidad:</p>
+  <pre class="term">──────────────────────────────────────────────────────────────────────
+  PROCEDIMIENTO
+   • Paso 1 · a la unidad base (m): 15 ft × 0,3048 = 4,572 m
+   • Paso 2 · a la unidad destino (m): 4,572 m ÷ 1 = 4,572 m
+   • Factor directo: 1 ft = 0,3048 m
+──────────────────────────────────────────────────────────────────────
+  ✔ RESULTADO: 15 ft = 4,572 m
+──────────────────────────────────────────────────────────────────────
+
+  ¿Realizar otra conversión? (s/n): _</pre>
+  <ul>
+    <li><b>Repetición:</b> el ciclo <code>REPETIR … FIN REPETIR</code> vuelve al menú sin reiniciar el programa
+      ni perder el historial; solo la opción <b>0</b> o la respuesta <b>n</b> lo cierran.</li>
+    <li><b>Salida con unidad:</b> nunca se muestra un número aislado: siempre lleva su símbolo (m, lb, °C, K…).</li>
+    <li><b>Formato regional:</b> coma decimal y punto de miles (1.000 · 4,572), según la costumbre en Colombia.</li>
+  </ul>
+
+  <!-- ================= 8. PROTOTIPO ================= -->
+  <h2><span class="n">08</span> Prototipo funcional</h2>
+  <p>Se entregan dos implementaciones del mismo algoritmo. Las dos son autónomas y no requieren internet.</p>
+
+  <div class="tbl-wrap">
+    <table class="data">
+      <caption><b>Tabla 6.</b> Archivos del prototipo.</caption>
+      <thead><tr><th style="width:24%">Archivo</th><th style="width:18%">Tecnología</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td><code>index.html</code></td><td>HTML + CSS + JS</td><td>Aplicación web <b>v2.2</b>: inicio de sesión y registro de usuarios con validación, riel de navegación, tarjeta de conversión, procedimiento paso a paso, tabla de equivalencias, historial, precisión configurable y una vista “Diseño del algoritmo” con el menú, las variables, el proceso y la salida. Se abre con doble clic, sin servidor ni internet.</td></tr><tr><td><code>index-v1-clasico.html</code></td><td>HTML + CSS + JS</td><td>Versión anterior (diseño claro sin login), conservada como respaldo por si se prefiere la interfaz sencilla.</td></tr>
+        <tr><td><code>convertidor.py</code></td><td>Python 3.10+</td><td>Versión consola con el mismo motor: menú numérico, lectura validada, factores, fórmulas de temperatura y resumen de sesión. Incluye <code>--autotest</code> con 21 pruebas.</td></tr>
+        <tr><td><code>informe-tecnico.html</code></td><td>HTML</td><td>Este documento: análisis, tablas, variables, pseudocódigo, diagrama de flujo y casos de prueba. Imprimible a PDF.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>8.1 Cómo ejecutar</h3>
+  <p>La aplicación se abre de tres formas, todas sin costo: <b>(1)</b> con doble clic sobre <code>index.html</code> (funciona sin internet); <b>(2)</b> con la extensión Live Server de Visual Studio Code o el comando <code>python -m http.server</code>; y <b>(3)</b> publicada en un enlace web. Como el programa es un único archivo autónomo —sin backend, sin CDN y sin dependencias— puede alojarse en el plan gratuito de cualquier servicio de páginas estáticas (<b>GitHub Pages</b>, <b>Netlify Drop</b> o <b>Cloudflare Pages</b>) sin pagar hosting, dominio ni licencias. El procedimiento detallado está en el archivo <code>PUBLICAR-GRATIS.md</code> del paquete.</p>
+
+  <pre class="code"><span class="c"># Versión web</span>
+abrir index.html  <span class="c">(doble clic · no necesita servidor)</span>
+
+<span class="c"># Versión consola</span>
+python3 convertidor.py
+
+<span class="c"># Evidencia de pruebas automáticas</span>
+python3 convertidor.py --autotest</pre>
+
+  <h3>8.2 Pruebas ejecutadas sobre el prototipo</h3>
+  <div class="tbl-wrap">
+    <table class="data">
+      <caption><b>Tabla 7.</b> Casos de prueba con el resultado real arrojado por el software.</caption>
+      <thead><tr><th style="width:16%">Magnitud</th><th style="width:20%">Entrada</th><th style="width:10%">Destino</th><th style="width:24%">Resultado obtenido</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>Longitud</td><td class="t-mono">15 ft</td><td class="t-mono">m</td><td class="t-mono">4,572 m</td><td>✔ Correcto</td></tr>
+        <tr><td>Longitud</td><td class="t-mono">8 mm</td><td class="t-mono">in</td><td class="t-mono">0,3149606 in</td><td>✔ Correcto</td></tr>
+        <tr><td>Longitud</td><td class="t-mono">24 in</td><td class="t-mono">cm</td><td class="t-mono">60,96 cm</td><td>✔ Correcto</td></tr>
+        <tr><td>Longitud</td><td class="t-mono">6,5 m</td><td class="t-mono">ft</td><td class="t-mono">21,3254593 ft</td><td>✔ Correcto</td></tr>
+        <tr><td>Área</td><td class="t-mono">1 m²</td><td class="t-mono">cm²</td><td class="t-mono">10.000 cm²</td><td>✔ Correcto</td></tr>
+        <tr><td>Área</td><td class="t-mono">120 cm²</td><td class="t-mono">in²</td><td class="t-mono">18,6000372 in²</td><td>✔ Correcto</td></tr>
+        <tr><td>Volumen</td><td class="t-mono">40 gal</td><td class="t-mono">L</td><td class="t-mono">151,416471 L</td><td>✔ Correcto</td></tr>
+        <tr><td>Volumen</td><td class="t-mono">2 ft³</td><td class="t-mono">L</td><td class="t-mono">56,6336932 L</td><td>✔ Correcto</td></tr>
+        <tr><td>Masa</td><td class="t-mono">4,5 lb</td><td class="t-mono">kg</td><td class="t-mono">2,0411656 kg</td><td>✔ Correcto</td></tr>
+        <tr><td>Masa</td><td class="t-mono">750 g</td><td class="t-mono">lb</td><td class="t-mono">1,65346697 lb</td><td>✔ Correcto</td></tr>
+        <tr><td>Tiempo</td><td class="t-mono">1,5 h</td><td class="t-mono">s</td><td class="t-mono">5.400 s</td><td>✔ Correcto</td></tr>
+        <tr><td>Tiempo</td><td class="t-mono">2.500 ms</td><td class="t-mono">s</td><td class="t-mono">2,5 s</td><td>✔ Correcto</td></tr>
+        <tr><td>Temperatura</td><td class="t-mono">75 °C</td><td class="t-mono">°F</td><td class="t-mono">167 °F</td><td>✔ Correcto</td></tr>
+        <tr><td>Temperatura</td><td class="t-mono">350 K</td><td class="t-mono">°C</td><td class="t-mono">76,85 °C</td><td>✔ Correcto</td></tr>
+        <tr><td>Validación</td><td class="t-mono">«abc»</td><td class="t-mono">—</td><td class="t-mono">mensaje de error</td><td>✔ Rechazado</td></tr>
+        <tr><td>Validación</td><td class="t-mono">−5 m</td><td class="t-mono">cm</td><td class="t-mono">mensaje de error</td><td>✔ Rechazado</td></tr>
+        <tr><td>Validación</td><td class="t-mono">−300 °C</td><td class="t-mono">K</td><td class="t-mono">bajo el cero absoluto</td><td>✔ Rechazado</td></tr>
+        <tr><td>Validación</td><td class="t-mono">7 (menú)</td><td class="t-mono">—</td><td class="t-mono">«Opción inválida»</td><td>✔ Rechazado</td></tr>
+        <tr><td>Acceso</td><td class="t-mono">correo sin @</td><td class="t-mono">—</td><td class="t-mono">formato inválido</td><td>✔ Rechazado</td></tr>
+        <tr><td>Acceso</td><td class="t-mono">clave 123</td><td class="t-mono">—</td><td class="t-mono">mínimo 6 caracteres</td><td>✔ Rechazado</td></tr>
+        <tr><td>Acceso</td><td class="t-mono">demo válido</td><td class="t-mono">—</td><td class="t-mono">“Acceso concedido”</td><td>✔ Correcto</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ================= 9. PRODUCTOS ================= -->
+  <h2><span class="n">09</span> Control de productos entregados</h2>
+  <div class="check">
+    <div><span class="tick">✔</span><span><b>Producto 1.</b> Preguntas de comprensión (7) — desarrolladas en el cuaderno del aprendiz.</span></div>
+    <div><span class="tick">✔</span><span><b>Producto 2.</b> Tabla de magnitudes, unidades y factores — sección 02 de este informe.</span></div>
+    <div><span class="tick">✔</span><span><b>Producto 3.</b> Análisis del problema y descripción de la solución — sección 01.</span></div>
+    <div><span class="tick">✔</span><span><b>Producto 4.</b> Diseño del menú, variables, proceso y salida — secciones 03, 04, 05 y 07.</span></div>
+    <div><span class="tick">✔</span><span><b>Producto 5.</b> Diagrama de flujo — sección 06 (Figura 2).</span></div>
+    <div><span class="tick">✔</span><span><b>Producto 6.</b> Prototipo funcional — <code>index.html</code> (web) y <code>convertidor.py</code> (consola), sección 08.</span></div>
+  </div>
+
+  <!-- ================= 10. CONCLUSIONES ================= -->
+  <h2><span class="n">10</span> Conclusiones</h2>
+  <ul>
+    <li>Convertir unidades es un problema de <b>normalización</b>: si todo se reduce a la unidad base del SI,
+      cualquier par de unidades se resuelve con un solo cociente y la herramienta crece sin reescribirse.</li>
+    <li>La <b>temperatura</b> demuestra por qué un algoritmo no puede suponer que toda magnitud es proporcional:
+      exige fórmulas y un dominio propio (cero absoluto).</li>
+    <li>La <b>validación</b> es parte del cálculo, no un adorno: sin ella, un dato como «abc» o un negativo
+      produce resultados sin sentido físico.</li>
+    <li>Mostrar el <b>paso a paso</b> convierte la herramienta en material de aprendizaje: el usuario puede
+      verificar el factor aplicado en lugar de confiar a ciegas en el resultado.</li>
+    <li>La misma lógica escrita dos veces (JavaScript y Python) confirma que el <b>algoritmo es independiente del
+      lenguaje</b>: cambia la sintaxis, no el razonamiento.</li>
+  </ul>
+
+  <!-- ================= 11. REFERENCIAS ================= -->
+  <h2><span class="n">11</span> Referencias</h2>
+  <ul style="font-size:.86rem">
+    <li>Bureau International des Poids et Mesures (BIPM). <i>Le Système international d'unités (SI)</i>, 9.ª ed.</li>
+    <li>National Institute of Standards and Technology (NIST). <i>Guide for the Use of the International System of Units</i> (SP 811).</li>
+    <li>SENA · Programa Análisis y Desarrollo de Software. Material de estudio «Física aplicada al ADSO» y taller 3.3.1.</li>
+    <li>Apuntes de clase del aprendiz: tabla de magnitudes, unidades y factores (Parte 2 del taller).</li>
+  </ul>
+
+  <div class="firmas">
+    <div>Aprendiz · Análisis y Desarrollo de Software</div>
+    <div>Instructora · Física aplicada al ADSO</div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConverTech · Convertidor de unidades físicas</title>
+<meta name="description" content="Aplicación con inicio de sesión para convertir magnitudes físicas: longitud, área, volumen, masa, tiempo y temperatura. Actividad 3.3.1 Física aplicada al ADSO.">
+<style>
+/* =======================================================================
+   CONVERTECH v2 · Convertidor de magnitudes físicas
+   Diseño: tablero con riel lateral morado, tarjetas degradadas y pastillas
+   Todo local: sin fuentes, iconos ni scripts externos.
+   ======================================================================= */
+:root{
+  --lav-1:#e9ecf7;
+  --lav-2:#d5dbef;
+  --shell:#ffffff;
+  --ink:#232138;
+  --ink-2:#5c5a78;
+  --ink-3:#9492ab;
+  --line:#eef0f8;
+  --line-2:#e4e7f3;
+  --purple:#5b46c9;
+  --purple-2:#7358e0;
+  --purple-3:#8a72ea;
+  --purple-soft:#efecfd;
+  --purple-soft-2:#e3ddfb;
+  --pink:#f4708f;
+  --pink-2:#ffa1b8;
+  --pink-soft:#ffe9ef;
+  --green:#38c172;
+  --danger:#e0486a;
+  --radius-xl:28px;
+  --radius-lg:22px;
+  --radius-md:16px;
+  --radius-sm:12px;
+  --shadow-soft:0 18px 40px -28px rgba(46,36,110,.45);
+  --shadow-card:0 10px 26px -22px rgba(46,36,110,.55);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:"Poppins","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--sans);
+  color:var(--ink);
+  background:
+    radial-gradient(900px 520px at 8% -12%, #f1e9ff 0%, transparent 62%),
+    radial-gradient(900px 620px at 100% 0%, #e5ebff 0%, transparent 58%),
+    linear-gradient(160deg,var(--lav-1),var(--lav-2));
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+}
+h1,h2,h3,h4,p{margin:0}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+:focus-visible{outline:3px solid rgba(115,88,224,.45);outline-offset:2px}
+
+/* ============================ LOGIN ============================ */
+.auth{min-height:100vh;display:grid;place-items:center;padding:clamp(14px,3vw,36px)}
+.auth__card{
+  width:100%;max-width:980px;background:var(--shell);
+  border-radius:var(--radius-xl);overflow:hidden;
+  display:grid;grid-template-columns:1.02fr 1fr;
+  box-shadow:0 40px 80px -46px rgba(43,32,105,.65), 0 2px 6px rgba(43,32,105,.06);
+}
+.auth__brand{
+  position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(150deg,#5b46c9 0%,#6a51d8 46%,#8a72ea 100%);
+  padding:clamp(26px,4vw,46px);
+  display:flex;flex-direction:column;justify-content:space-between;gap:26px;
+}
+.auth__brand::before,.auth__brand::after{
+  content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.10);
+}
+.auth__brand::before{width:280px;height:280px;right:-110px;top:-90px}
+.auth__brand::after{width:190px;height:190px;left:-70px;bottom:-70px;background:rgba(255,255,255,.08)}
+.auth__logo{display:flex;align-items:center;gap:11px;position:relative;z-index:1}
+.auth__logo span{
+  width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);
+}
+.auth__logo b{font-size:1rem;letter-spacing:-.2px}
+.auth__logo small{display:block;font-size:.66rem;font-weight:500;opacity:.78;letter-spacing:.06em;text-transform:uppercase}
+.auth__pitch{position:relative;z-index:1}
+.auth__pitch h1{font-size:clamp(1.35rem,2.6vw,1.85rem);line-height:1.22;letter-spacing:-.6px;font-weight:700}
+.auth__pitch p{margin-top:10px;font-size:.86rem;opacity:.86;max-width:34ch}
+.auth__list{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:9px;position:relative;z-index:1}
+.auth__list li{display:flex;gap:9px;font-size:.8rem;opacity:.95}
+.auth__list svg{flex:0 0 auto;margin-top:2px}
+.auth__stat{
+  position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap;
+}
+.auth__stat div{
+  flex:1 1 90px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
+  border-radius:14px;padding:10px 12px;
+}
+.auth__stat b{display:block;font-size:1.05rem;letter-spacing:-.4px}
+.auth__stat small{font-size:.66rem;opacity:.82}
+
+.auth__form{padding:clamp(26px,4vw,46px);display:flex;flex-direction:column;justify-content:center}
+.auth__form h2{font-size:1.42rem;letter-spacing:-.5px}
+.auth__form .sub{color:var(--ink-3);font-size:.85rem;margin-top:5px;margin-bottom:22px}
+.field{margin-bottom:14px}
+.field > label{display:block;font-size:.72rem;font-weight:600;letter-spacing:.04em;color:var(--ink-2);margin-bottom:6px}
+.input-wrap{position:relative;display:flex;align-items:center}
+.input-wrap svg{position:absolute;left:13px;color:var(--ink-3);pointer-events:none}
+.control{
+  width:100%;padding:13px 14px 13px 40px;border-radius:13px;
+  border:1.5px solid var(--line-2);background:#fbfbfe;color:var(--ink);
+  font-size:.9rem;transition:.16s ease;
+}
+.control::placeholder{color:#a9a7bd}
+.control:focus{background:#fff;border-color:var(--purple-2);box-shadow:0 0 0 4px rgba(115,88,224,.13);outline:none}
+.control.has-bad{border-color:var(--danger);background:#fff6f8}
+.pw-toggle{
+  position:absolute;right:8px;border:none;background:transparent;color:var(--ink-3);
+  padding:7px;border-radius:9px;display:grid;place-items:center;
+}
+.pw-toggle:hover{color:var(--purple);background:var(--purple-soft)}
+.auth__row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 16px;flex-wrap:wrap}
+.chk{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;color:var(--ink-2);cursor:pointer}
+.chk input{width:15px;height:15px;accent-color:var(--purple)}
+.help{font-size:.76rem;color:var(--purple);font-weight:600;text-decoration:none;background:none;border:none;padding:0}
+.help:hover{text-decoration:underline}
+.msg{
+  display:none;gap:8px;align-items:flex-start;font-size:.79rem;font-weight:600;
+  border-radius:12px;padding:10px 12px;margin-bottom:14px;line-height:1.45;
+}
+.msg.show{display:flex}
+.msg--err{background:#fff2f5;color:#b42346;border:1px solid #ffd3de}
+.msg--ok{background:#eafaf0;color:#177a45;border:1px solid #c8f0d8}
+.btn-main{
+  width:100%;border:none;border-radius:14px;padding:14px 18px;color:#fff;font-size:.92rem;font-weight:600;
+  background:linear-gradient(120deg,var(--purple) 0%,var(--purple-3) 100%);
+  box-shadow:0 16px 30px -16px rgba(91,70,201,.85);transition:.16s ease;
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+}
+.btn-main:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn-main:active{transform:translateY(0)}
+.btn-demo{
+  width:100%;margin-top:10px;border:1.5px dashed var(--line-2);background:#fafaff;color:var(--ink-2);
+  border-radius:13px;padding:11px;font-size:.79rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-demo:hover{border-color:var(--purple-2);color:var(--purple);background:var(--purple-soft)}
+.auth__foot{margin-top:18px;font-size:.7rem;color:var(--ink-3);text-align:center}
+  .auth__alt{margin-top:14px;font-size:.8rem;color:var(--ink-2);text-align:center}
+  .auth__alt button{background:none;border:none;color:var(--purple);font-weight:700;font-size:.8rem;padding:0 0 0 4px}
+  .auth__alt button:hover{text-decoration:underline}
+  .auth__back{
+    display:inline-flex;align-items:center;gap:6px;border:none;background:none;color:var(--ink-3);
+    font-size:.76rem;font-weight:600;padding:0;margin-bottom:14px;
+  }
+  .auth__back:hover{color:var(--purple)}
+  .hint-mini{font-size:.7rem;color:var(--ink-3);margin-top:8px;line-height:1.5}
+  .hint-mini code{font-family:var(--mono);font-size:.95em;color:var(--purple);background:var(--purple-soft);padding:1px 5px;border-radius:5px}
+  .strength{display:grid;gap:5px;margin-top:8px}
+  .strength__bar{height:5px;border-radius:99px;background:var(--line);overflow:hidden}
+  .strength__bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .25s ease,background .25s ease;background:#e0486a}
+  .strength__txt{font-size:.68rem;color:var(--ink-3);font-weight:600}
+  .chk--terms{align-items:flex-start;line-height:1.4;font-size:.75rem}
+  .chk--terms input{margin-top:2px}
+
+/* ============================ APP SHELL ============================ */
+.app{
+  min-height:100vh;padding:clamp(10px,2vw,22px);
+  display:grid;grid-template-columns:88px minmax(0,1fr) 292px;gap:clamp(10px,1.6vw,20px);
+  max-width:1560px;margin:0 auto;align-items:start;
+}
+.app[hidden]{display:none}
+
+/* ---------- Riel morado ---------- */
+.rail{
+  background:linear-gradient(180deg,#5b46c9 0%,#5f4bd0 55%,#6d54d8 100%);
+  border-radius:var(--radius-lg);padding:16px 0;display:flex;flex-direction:column;
+  align-items:center;gap:14px;position:sticky;top:clamp(10px,2vw,22px);
+  min-height:calc(100vh - clamp(20px,4vw,44px));
+  box-shadow:0 24px 50px -34px rgba(58,44,150,.85);
+}
+.rail__brand{
+  width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.26);color:#fff;
+  font-weight:700;font-size:.82rem;letter-spacing:.04em;
+}
+.rail__group{display:flex;flex-direction:column;gap:9px;flex:1 1 auto}
+.rail__btn{
+  width:44px;height:44px;border-radius:14px;border:none;background:transparent;color:rgba(255,255,255,.72);
+  display:grid;place-items:center;transition:.18s ease;position:relative;
+}
+.rail__btn:hover{background:rgba(255,255,255,.16);color:#fff}
+.rail__btn.is-active{
+  background:#fff;color:var(--purple);box-shadow:0 10px 20px -12px rgba(24,14,80,.9);
+}
+.rail__btn--out{margin-top:auto}
+.rail__btn--out:hover{background:rgba(255,255,255,.2)}
+
+/* ---------- Columna principal ---------- */
+.main{min-width:0;display:grid;gap:clamp(12px,1.6vw,20px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:4px 4px 0}
+.top__eyebrow{font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.top__title{font-size:clamp(1.2rem,2.2vw,1.6rem);letter-spacing:-.6px;font-weight:700;margin-top:2px}
+.top__actions{display:flex;align-items:center;gap:10px}
+.chip-soft{
+  display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:999px;
+  padding:9px 15px;font-size:.8rem;font-weight:600;color:var(--ink-2);
+  box-shadow:var(--shadow-card);border:1px solid var(--line);
+}
+.chip-soft svg{color:var(--purple)}
+.avatar{
+  width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(140deg,#f7b2c6,#c2b3f7);color:#4a2f8f;font-weight:700;font-size:.8rem;
+  border:2px solid #fff;box-shadow:0 8px 18px -12px rgba(58,44,150,.8);
+}
+.avatar--btn{border:none}
+
+/* ---------- Vistas ---------- */
+.view{display:none;gap:clamp(12px,1.6vw,20px)}
+.view.is-active{display:grid}
+
+/* ---------- Tarjetas base ---------- */
+.card{
+  background:#fff;border-radius:var(--radius-lg);padding:clamp(16px,2vw,22px);
+  box-shadow:var(--shadow-card);border:1px solid rgba(255,255,255,.9);
+  min-width:0;
+}
+.card__top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.card__top h2{font-size:.98rem;letter-spacing:-.3px;font-weight:700}
+.card__sub{font-size:.78rem;color:var(--ink-3);margin-bottom:14px}
+
+/* Columnas del convertidor */
+.cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(12px,1.6vw,20px)}
+
+/* ---------- Tarjeta morada (entrada + resultado) ---------- */
+.card--purple{
+  position:relative;overflow:hidden;color:#fff;border:none;
+  background:linear-gradient(145deg,#5b46c9 0%,#6a51d8 52%,#7f68e4 100%);
+  box-shadow:0 30px 60px -34px rgba(63,45,168,.95);
+}
+.card--purple::before{
+  content:"";position:absolute;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.16),transparent 68%);
+  right:-120px;top:-140px;pointer-events:none;
+}
+.card--purple::after{
+  content:"";position:absolute;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.10),transparent 70%);
+  left:-110px;bottom:-120px;pointer-events:none;
+}
+.card--purple > *{position:relative;z-index:1}
+.card--purple .card__top h2{color:#fff}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;border-radius:999px;
+  padding:6px 12px;font-size:.72rem;font-weight:600;white-space:nowrap;
+}
+.pill--glass{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.26)}
+.pill--white{background:#fff;color:var(--purple);box-shadow:0 8px 18px -14px rgba(24,14,80,.9)}
+.pill--soft{background:var(--purple-soft);color:var(--purple)}
+.pill--pink{background:var(--pink-soft);color:#d64571}
+
+/* Campos dentro de la tarjeta morada */
+.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0 4px}
+.tile{display:grid;gap:5px}
+.tile > span{
+  font-size:.66rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.78);
+}
+.tile input,.tile select{
+  width:100%;border-radius:12px;border:1.5px solid rgba(255,255,255,.5);
+  background:#fff;color:var(--ink);padding:11px 12px;font-size:.92rem;font-weight:600;
+  transition:.16s ease;appearance:none;
+}
+.tile input:focus,.tile select:focus{outline:none;border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.28)}
+.tile input{font-family:var(--mono);letter-spacing:-.2px}
+.tile select{
+  cursor:pointer;padding-right:32px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235c5a78' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat:no-repeat;background-position:right 11px center;
+}
+.tile input.has-bad{border-color:#ffd0da;box-shadow:0 0 0 4px rgba(255,120,150,.28)}
+
+/* Resultado */
+.result{
+  margin-top:16px;border-radius:18px;padding:16px 18px;
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.26);
+  backdrop-filter:blur(2px);
+}
+.result__label{font-size:.66rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+.result__big{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-top:4px}
+.result__big strong{
+  font-family:var(--mono);font-size:clamp(1.6rem,3.4vw,2.15rem);font-weight:700;
+  letter-spacing:-1.4px;line-height:1.1;word-break:break-word;
+}
+.result__big em{font-style:normal;font-family:var(--mono);font-size:1rem;font-weight:600;opacity:.92}
+.result__eq{margin-top:6px;font-family:var(--mono);font-size:.76rem;color:rgba(255,255,255,.82);word-break:break-word}
+.result.is-empty .result__big strong{opacity:.6;font-size:1.35rem;letter-spacing:0}
+.result.is-bad{background:rgba(255,255,255,.94);border-color:#ffd3de}
+.result.is-bad .result__label{color:#c02a4e}
+.result.is-bad .result__big strong{color:#c02a4e;font-family:var(--sans);font-size:1rem;font-weight:700;letter-spacing:0;line-height:1.4}
+.result.is-bad .result__big em{display:none}
+.result.is-bad .result__eq{color:#a5556e}
+
+.card__actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{
+  border-radius:12px;border:none;padding:11px 16px;font-size:.82rem;font-weight:600;
+  display:inline-flex;align-items:center;gap:7px;transition:.16s ease;
+}
+.btn--white{background:#fff;color:var(--purple);box-shadow:0 14px 26px -16px rgba(18,8,60,.9)}
+.btn--white:hover{transform:translateY(-1px)}
+.btn--glass{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.32)}
+.btn--glass:hover{background:rgba(255,255,255,.26)}
+.btn--ghost{background:transparent;color:rgba(255,255,255,.8);border:1px dashed rgba(255,255,255,.35)}
+.btn--ghost:hover{color:#fff;border-color:#fff}
+
+/* ---------- Tarjeta rosa (procedimiento) ---------- */
+.card--pink{
+  position:relative;overflow:hidden;border:none;color:#fff;
+  background:linear-gradient(150deg,#ef6a8d 0%,#f8829f 55%,#ffa3ba 100%);
+  box-shadow:0 30px 60px -36px rgba(214,69,113,.9);
+  display:flex;flex-direction:column;
+}
+.card--pink::before{
+  content:"";position:absolute;width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%);
+  right:-90px;bottom:-90px;pointer-events:none;
+}
+.card--pink > *{position:relative;z-index:1}
+.card--pink .card__top h2{color:#fff}
+.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px;overflow:auto;max-height:330px}
+.step{
+  display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.24);
+  border-radius:12px;padding:10px 11px;font-size:.76rem;line-height:1.45;
+}
+.step__n{
+  width:22px;height:22px;border-radius:8px;background:#fff;color:#d64571;
+  display:grid;place-items:center;font-size:.7rem;font-weight:700;font-family:var(--mono);
+}
+.step b{font-weight:700;display:block;margin-bottom:2px;color:#fff}
+.step code{font-family:var(--mono);font-size:.72rem;color:rgba(255,255,255,.95);word-break:break-word}
+.steps__empty{font-size:.78rem;color:rgba(255,255,255,.86);margin-top:14px;line-height:1.5}
+.factor{
+  margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  border-top:1px dashed rgba(255,255,255,.4);font-size:.75rem;
+}
+.factor b{font-family:var(--mono);font-size:.86rem}
+
+/* ---------- Tres tarjetas pequeñas ---------- */
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,20px)}
+.card--mini{display:flex;flex-direction:column;gap:4px}
+.mini__ico{
+  width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
+  background:var(--purple-soft);color:var(--purple);margin-bottom:8px;
+}
+.card--mini h3{font-size:.9rem;font-weight:700;letter-spacing:-.2px}
+.card--mini p{font-size:.75rem;color:var(--ink-3)}
+.bar{height:6px;border-radius:99px;background:var(--line);margin:10px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5b46c9,#8a72ea);transition:width .3s ease}
+.mini__foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.mini__last{font-family:var(--mono);font-size:.74rem;color:var(--ink-2);word-break:break-word}
+.pillbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pill-btn{
+  border:1.5px solid var(--line-2);background:#fff;color:var(--ink-2);border-radius:999px;
+  padding:6px 12px;font-size:.75rem;font-weight:600;transition:.15s ease;
+}
+.pill-btn:hover{border-color:var(--purple-2);color:var(--purple)}
+.pill-btn.is-active{background:linear-gradient(120deg,var(--purple),var(--purple-3));border-color:transparent;color:#fff}
+.link{border:none;background:none;color:var(--purple);font-size:.76rem;font-weight:600;padding:0}
+.link:hover{text-decoration:underline}
+
+/* ---------- Panel lateral derecho ---------- */
+.side{display:grid;gap:clamp(12px,1.6vw,20px);position:sticky;top:clamp(10px,2vw,22px)}
+.card--side{padding:16px}
+.maglist{display:grid;gap:4px;margin-top:10px}
+.magrow{
+  display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+  border:none;background:transparent;border-radius:13px;padding:8px 9px;transition:.15s ease;
+}
+.magrow:hover{background:#f7f6ff}
+.magrow[aria-pressed="true"]{background:var(--purple-soft)}
+.magrow__ico{
+  width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;
+  background:#f4f3fc;color:var(--purple);transition:.15s ease;
+}
+.magrow[aria-pressed="true"] .magrow__ico{background:linear-gradient(140deg,#5b46c9,#8a72ea);color:#fff}
+.magrow__txt{min-width:0;flex:1 1 auto}
+.magrow__txt b{display:block;font-size:.82rem;font-weight:600;color:var(--ink);letter-spacing:-.1px}
+.magrow__txt small{font-size:.7rem;color:var(--ink-3)}
+.magrow__mark{color:var(--purple);opacity:0;transition:.15s ease}
+.magrow[aria-pressed="true"] .magrow__mark{opacity:1}
+.pillwrap{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.pill-case{
+  border:1.5px solid var(--line-2);background:#fff;border-radius:999px;padding:7px 12px;
+  font-size:.75rem;font-weight:600;color:var(--ink-2);transition:.15s ease;
+}
+.pill-case:hover{border-color:var(--pink);color:#d64571;background:#fff6f9}
+
+/* ---------- Vistas secundarias (tablas / historial / diseño) ---------- */
+.card--full{padding:clamp(16px,2vw,24px)}
+.tbl{width:100%;border-collapse:collapse;font-size:.82rem}
+.tbl caption{caption-side:top;text-align:left;font-size:.74rem;color:var(--ink-3);padding-bottom:10px}
+.tbl th{
+  text-align:left;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);
+  padding:9px 10px;border-bottom:1.5px solid var(--line);font-weight:700;
+}
+.tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-2)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl td:first-child{font-family:var(--mono);font-weight:700;color:var(--ink);white-space:nowrap}
+.tbl td.num{font-family:var(--mono);text-align:right;white-space:nowrap;color:var(--purple);font-weight:600}
+.hlist{display:grid;gap:8px;margin-top:6px}
+.hrow{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;
+  border:1.5px solid var(--line);background:#fbfbfe;border-radius:14px;padding:11px 14px;transition:.15s ease;
+}
+.hrow:hover{border-color:var(--purple-soft-2);background:#f8f6ff}
+.hrow__in{font-size:.74rem;color:var(--ink-3)}
+.hrow__out{font-family:var(--mono);font-size:.85rem;font-weight:700;color:var(--ink)}
+.hrow__time{font-size:.7rem;color:var(--ink-3);white-space:nowrap}
+.hrow__body{
+  flex:1 1 auto;min-width:0;text-align:left;border:none;background:none;font:inherit;color:inherit;
+  padding:3px 6px;border-radius:10px;cursor:pointer;transition:.14s ease;
+}
+.hrow__body:hover{background:#f1ecff}
+.hrow__body:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+.hrow__del{
+  border:none;background:transparent;color:var(--ink-3);border-radius:8px;padding:5px;
+  display:grid;place-items:center;flex:0 0 auto;cursor:pointer;transition:.14s ease;
+}
+.hrow__del:hover{background:#ffe9ef;color:#d64571}
+.hrow__del:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+.empty{font-size:.82rem;color:var(--ink-3);padding:14px 0}
+
+/* Diseño del algoritmo */
+.dtabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.dtab{
+  border:1.5px solid var(--line-2);background:#fff;color:var(--ink-2);border-radius:999px;
+  padding:8px 14px;font-size:.78rem;font-weight:600;transition:.15s ease;
+}
+.dtab[aria-selected="true"]{background:linear-gradient(120deg,var(--purple),var(--purple-3));border-color:transparent;color:#fff}
+.dpane{display:none}
+.dpane.is-active{display:block}
+.dpane h3{font-size:.92rem;margin-bottom:8px}
+.dpane p,.dpane li{font-size:.82rem;color:var(--ink-2)}
+.dpane ul{padding-left:20px;margin:8px 0;display:grid;gap:5px}
+.dcode{
+  font-family:var(--mono);font-size:.74rem;line-height:1.65;color:#e7e3ff;background:#2b2340;
+  border-radius:14px;padding:14px 16px;overflow:auto;margin-top:10px;
+}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.dbox{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fbfbfe}
+.dbox h4{font-size:.78rem;color:var(--purple);margin-bottom:6px}
+.dbox p{font-size:.78rem}
+
+/* ---------- Desplegables (avatar y magnitud) ---------- */
+  .dropdown{position:relative}
+  .chip-soft--btn{border:1px solid var(--line);cursor:pointer;font-family:inherit;transition:.16s ease}
+  .chip-soft--btn:hover{border-color:var(--purple-soft-2);background:#fbfaff}
+  .avmenu{position:relative}
+  .avatar--btn{border:2px solid #fff;cursor:pointer;font-family:inherit;transition:.16s ease}
+  .avatar--btn:hover{transform:translateY(-1px);box-shadow:0 12px 22px -14px rgba(58,44,150,.9)}
+  .pop{
+    position:absolute;right:0;top:calc(100% + 8px);min-width:230px;background:#fff;
+    border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 48px -26px rgba(40,30,100,.5);
+    padding:8px;z-index:60;display:grid;gap:2px;
+  }
+  .pop[hidden]{display:none}
+  .pop__head{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+  .pop__name{font-size:.84rem;font-weight:700;letter-spacing:-.2px}
+  .pop__mail{font-size:.72rem;color:var(--ink-3);word-break:break-all}
+  .pop__item{
+    display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:none;background:none;
+    padding:9px 10px;border-radius:10px;font-size:.8rem;font-weight:600;color:var(--ink-2);transition:.14s ease;
+  }
+  .pop__item:hover{background:var(--purple-soft);color:var(--purple)}
+  .pop__item[aria-pressed="true"]{background:var(--purple-soft);color:var(--purple)}
+  .pop__item svg{flex:0 0 auto}
+  .pop__item .pop__check{margin-left:auto;opacity:0}
+  .pop__item[aria-pressed="true"] .pop__check{opacity:1}
+  .pop__sep{height:1px;background:var(--line);margin:4px 0}
+  .hrow{position:relative}
+  .hrow__del{
+    border:none;background:transparent;color:var(--ink-3);border-radius:8px;padding:4px;
+    display:grid;place-items:center;flex:0 0 auto;
+  }
+  .hrow__del:hover{background:#ffe9ef;color:#d64571}
+  .hrow__body{flex:1 1 auto;min-width:0;text-align:left}
+  .tbl tbody tr[data-unidad]{cursor:pointer;transition:.14s ease}
+  .tbl tbody tr[data-unidad]:hover td{background:#f8f6ff}
+  .tbl tbody tr[data-unidad]:hover td:last-child{color:var(--purple)}
+  .clickhint{font-size:.72rem;color:var(--ink-3);margin:0 0 10px;display:flex;align-items:center;gap:6px}
+
+/* ---------- Toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);z-index:90;
+  background:#2b2340;color:#fff;font-size:.82rem;font-weight:600;padding:11px 18px;border-radius:14px;
+  box-shadow:0 20px 40px -22px rgba(20,10,50,.9);opacity:0;pointer-events:none;transition:.25s ease;
+  max-width:90vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1180px){
+  .app{grid-template-columns:84px minmax(0,1fr)}
+  .side{grid-column:2;grid-template-columns:1fr 1fr;position:static}
+}
+@media (max-width:900px){
+  .cols{grid-template-columns:1fr}
+  .mini{grid-template-columns:1fr 1fr}
+  .auth__card{grid-template-columns:1fr}
+  .auth__brand{padding:24px}
+  .auth__stat,.auth__list{display:none}
+}
+@media (max-width:680px){
+  .app{grid-template-columns:1fr;padding:10px}
+  .rail{
+    flex-direction:row;min-height:0;padding:10px;border-radius:18px;position:static;
+    justify-content:space-between;
+  }
+  .rail__group{flex-direction:row;gap:6px;flex:0 1 auto}
+  .rail__btn--out{margin-top:0}
+  .rail__brand{width:38px;height:38px;font-size:.72rem}
+  .side{grid-column:1;grid-template-columns:1fr}
+  .mini{grid-template-columns:1fr}
+  .tiles{grid-template-columns:1fr 1fr}
+  .tiles .tile:first-child{grid-column:1 / -1}
+  .dgrid{grid-template-columns:1fr}
+  .top__title{font-size:1.15rem}
+}
+@media (max-width:480px){
+  .tiles{grid-template-columns:1fr}
+  .tiles .tile:first-child{grid-column:auto}
+  .tile select{font-size:.92rem;padding:12px 34px 12px 12px}
+  .rail__btn{width:38px;height:38px}
+  .rail__btn svg{width:17px;height:17px}
+  .chip{font-size:.8rem;padding:8px 12px}
+}
+@media print{.rail,.side,.card__actions{display:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ======================= PANTALLA DE INICIO DE SESIÓN ======================= -->
+<div class="auth" id="loginView">
+  <div class="auth__card">
+    <aside class="auth__brand">
+      <div class="auth__logo">
+        <span aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h11M4 7l3-3M4 7l3 3"/><path d="M20 17H9M20 17l-3-3M20 17l-3 3"/>
+          </svg>
+        </span>
+        <div>
+          <b>ConverTech</b>
+          <small>Unidades físicas</small>
+        </div>
+      </div>
+
+      <div class="auth__pitch">
+        <h1>Convierte cualquier magnitud en segundos</h1>
+        <p>Longitud, área, volumen, masa, tiempo y temperatura con factores del SI y del sistema inglés.</p>
+        <ul class="auth__list">
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> 27 unidades · 100 conversiones verificadas</li>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Fórmulas especiales para temperatura</li>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Validación de datos e historial de sesión</li>
+        </ul>
+      </div>
+
+      <div class="auth__stat">
+        <div><b>6</b><small>magnitudes</small></div>
+        <div><b>27</b><small>unidades</small></div>
+        <div><b>21</b><small>pruebas OK</small></div>
+      </div>
+    </aside>
+
+    <section class="auth__form">
+
+      <!-- ---------- Panel: iniciar sesión ---------- -->
+      <div id="panelLogin">
+        <h2>Iniciar sesión</h2>
+        <p class="sub">Accede con tu correo y contraseña para usar el convertidor.</p>
+
+        <div class="msg" id="loginMsg" role="alert"></div>
+
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="loginUser">Correo electrónico</label>
+            <div class="input-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+              <input class="control" id="loginUser" type="email" inputmode="email" autocomplete="username"
+                     placeholder="tucorreo@ejemplo.com" aria-describedby="loginMsg">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="loginPass">Contraseña</label>
+            <div class="input-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input class="control" id="loginPass" type="password" autocomplete="current-password"
+                     placeholder="••••••••" style="padding-right:44px">
+              <button class="pw-toggle" id="togglePass" type="button" aria-label="Mostrar u ocultar contraseña" title="Mostrar / ocultar">
+                <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="auth__row">
+            <label class="chk"><input type="checkbox" id="remember"> Recordarme</label>
+            <button class="help" type="button" id="forgotBtn">¿Olvidaste tu contraseña?</button>
+          </div>
+
+          <button class="btn-main" type="submit" id="loginBtn">
+            Iniciar sesión
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <button class="btn-demo" type="button" id="demoBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>
+            Usar cuenta de demostración
+          </button>
+          <p class="hint-mini">Cuenta de prueba: <code>aprendiz@adso.sena.edu.co</code> · <code>adso2026</code></p>
+        </form>
+
+        <p class="auth__alt">¿No tienes cuenta?<button type="button" id="goRegister">Regístrate</button></p>
+        <p class="auth__foot">ConverTech v2.1 · Actividad 3.3.1 · Física aplicada al ADSO</p>
+      </div>
+
+      <!-- ---------- Panel: crear cuenta ---------- -->
+      <div id="panelRegistro" hidden>
+        <button class="auth__back" type="button" id="goLogin">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          Volver a iniciar sesión
+        </button>
+        <h2>Crear cuenta</h2>
+        <p class="sub">Registra tus datos una sola vez y accede con cualquier correo.</p>
+
+        <div class="msg" id="regMsg" role="alert"></div>
+
+        <form id="registerForm" novalidate>
+          <div class="field">
+            <label for="regNombre">Nombre completo</label>
+            <div class="input-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+              <input class="control" id="regNombre" type="text" autocomplete="name" placeholder="Ana María Gómez">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="regCorreo">Correo electrónico</label>
+            <div class="input-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+              <input class="control" id="regCorreo" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="regClave">Contraseña</label>
+            <div class="input-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input class="control" id="regClave" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres" style="padding-right:44px">
+              <button class="pw-toggle" id="togglePass2" type="button" aria-label="Mostrar u ocultar contraseña" title="Mostrar / ocultar">
+                <svg id="eyeIcon2" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="strength">
+              <div class="strength__bar"><i id="strengthBar"></i></div>
+              <span class="strength__txt" id="strengthTxt">Seguridad: escribe una contraseña</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="regClave2">Confirmar contraseña</label>
+            <div class="input-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="m9.5 15.5 1.8 1.8 3.2-3.4"/></svg>
+              <input class="control" id="regClave2" type="password" autocomplete="new-password" placeholder="Repite la contraseña">
+            </div>
+          </div>
+
+          <label class="chk chk--terms" style="margin:2px 0 16px">
+            <input type="checkbox" id="regTerms"> Acepto el tratamiento de mis datos con fines académicos.
+          </label>
+
+          <button class="btn-main" type="submit" id="registerBtn">
+            Crear cuenta y entrar
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+      </div>
+
+      <!-- ---------- Panel: recuperar contraseña ---------- -->
+      <div id="panelReset" hidden>
+        <button class="auth__back" type="button" id="goLoginFromReset">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          Volver a iniciar sesión
+        </button>
+        <h2>Recuperar contraseña</h2>
+        <p class="sub">Escribe el correo con el que te registraste y define una contraseña nueva.</p>
+
+        <div class="msg" id="resetMsg" role="alert"></div>
+
+        <form id="resetForm" novalidate>
+          <div class="field">
+            <label for="resCorreo">Correo registrado</label>
+            <div class="input-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+              <input class="control" id="resCorreo" type="email" inputmode="email" autocomplete="username" placeholder="tucorreo@ejemplo.com">
+            </div>
+          </div>
+          <div class="field">
+            <label for="resClave">Nueva contraseña</label>
+            <div class="input-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input class="control" id="resClave" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+            </div>
+          </div>
+          <div class="field">
+            <label for="resClave2">Confirmar contraseña</label>
+            <div class="input-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="m9.5 15.5 1.8 1.8 3.2-3.4"/></svg>
+              <input class="control" id="resClave2" type="password" autocomplete="new-password" placeholder="Repite la contraseña">
+            </div>
+          </div>
+          <button class="btn-main" type="submit">
+            Actualizar contraseña
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ======================= APLICACIÓN ======================= -->
+<div class="app" id="appView" hidden>
+
+  <!-- Riel lateral -->
+  <nav class="rail" aria-label="Navegación principal">
+    <div class="rail__brand" title="ConverTech">CV</div>
+    <div class="rail__group">
+      <button class="rail__btn is-active" data-view="convertidor" title="Convertidor" aria-label="Convertidor">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11M4 7l3-3M4 7l3 3"/><path d="M20 17H9M20 17l-3-3M20 17l-3 3"/></svg>
+      </button>
+      <button class="rail__btn" data-view="equivalencias" title="Tabla de equivalencias" aria-label="Tabla de equivalencias">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg>
+      </button>
+      <button class="rail__btn" data-view="historial" title="Historial" aria-label="Historial">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3.2 2"/></svg>
+      </button>
+      <button class="rail__btn" data-view="diseno" title="Diseño del algoritmo" aria-label="Diseño del algoritmo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5M9 8h3"/></svg>
+      </button>
+    </div>
+    <button class="rail__btn rail__btn--out" id="logoutBtn" title="Cerrar sesión" aria-label="Cerrar sesión">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17l5-5-5-5"/><path d="M20 12H9"/><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"/></svg>
+    </button>
+  </nav>
+
+  <!-- Contenido -->
+  <main class="main">
+    <header class="top">
+      <div>
+        <p class="top__eyebrow">ADSO · Física aplicada</p>
+        <h1 class="top__title" id="viewTitle">Convertidor de unidades</h1>
+      </div>
+      <div class="top__actions">
+        <div class="dropdown">
+          <button class="chip-soft chip-soft--btn" id="magChip" aria-haspopup="true" aria-expanded="false" title="Cambiar de magnitud">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18v8H3z"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/></svg>
+            <span id="topChipTxt">Longitud</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-3)"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="pop" id="magPop" hidden></div>
+        </div>
+        <div class="avmenu">
+          <button class="avatar avatar--btn" id="avatar" aria-haspopup="true" aria-expanded="false" title="Mi cuenta">AD</button>
+          <div class="pop" id="avMenu" hidden>
+            <div class="pop__head">
+              <p class="pop__name" id="avName">Aprendiz ADSO</p>
+              <p class="pop__mail" id="avMail">aprendiz@adso.sena.edu.co</p>
+            </div>
+            <button class="pop__item" id="avLogout">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17l5-5-5-5"/><path d="M20 12H9"/><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"/></svg>
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============ VISTA: CONVERTIDOR ============ -->
+    <section class="view is-active" id="view-convertidor">
+      <div class="cols">
+        <!-- Tarjeta morada -->
+        <article class="card card--purple">
+          <div class="card__top">
+            <h2>Conversión</h2>
+            <span class="pill pill--glass" id="catBadge">Longitud</span>
+          </div>
+          <p class="card__sub" id="catDesc" style="color:rgba(255,255,255,.8)">Medida de la distancia entre dos puntos.</p>
+
+          <div class="tiles">
+            <label class="tile" for="valor">
+              <span>Valor a convertir</span>
+              <input id="valor" type="text" inputmode="decimal" autocomplete="off" value="1" aria-describedby="valorHint">
+            </label>
+            <label class="tile" for="origen">
+              <span>Unidad de origen</span>
+              <select id="origen"></select>
+            </label>
+            <label class="tile" for="destino">
+              <span>Unidad de destino</span>
+              <select id="destino"></select>
+            </label>
+          </div>
+          <p id="valorHint" style="font-size:.72rem;color:rgba(255,255,255,.78);margin-top:8px">Admite coma o punto decimal · base del SI: <b id="baseTxt">m</b></p>
+
+          <div class="result is-empty" id="result" aria-live="polite">
+            <p class="result__label" id="resLabel">Resultado</p>
+            <div class="result__big"><strong id="resValue">—</strong><em id="resUnit"></em></div>
+            <p class="result__eq" id="resEq">Escribe un valor para ejecutar la conversión.</p>
+          </div>
+
+          <div class="card__actions">
+            <button class="btn btn--white" id="convertBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 5 5L20 7"/></svg>
+              Convertir
+            </button>
+            <button class="btn btn--glass" id="swapBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M7 17l-3-3M7 17l3-3M17 20V7M17 7l-3 3M17 7l3 3"/></svg>
+              Invertir
+            </button>
+            <button class="btn btn--glass" id="copyBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M15 5H5a2 2 0 0 0-2 2v10"/></svg>
+              Copiar
+            </button>
+            <button class="btn btn--ghost" id="resetBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+              Nueva
+            </button>
+          </div>
+        </article>
+
+        <!-- Tarjeta rosa -->
+        <article class="card card--pink">
+          <div class="card__top">
+            <h2>Procedimiento</h2>
+            <span class="pill pill--white" id="decBadge">Auto</span>
+          </div>
+          <ol class="steps" id="stepList"></ol>
+          <p class="steps__empty" id="stepsEmpty">Aquí verás el paso a paso con los factores aplicados.</p>
+          <div class="factor" id="factorBox" hidden>
+            <span>Equivalencia aplicada</span>
+            <b id="factorTxt">—</b>
+          </div>
+        </article>
+      </div>
+
+      <!-- Tres tarjetas -->
+      <div class="mini">
+        <article class="card card--mini">
+          <div class="mini__ico" id="miniIco"></div>
+          <h3 id="miniCat">Longitud</h3>
+          <p id="miniUnidades">5 unidades disponibles</p>
+          <div class="bar"><i id="miniBar" style="width:60%"></i></div>
+          <div class="mini__foot">
+            <span class="pill pill--soft" id="miniBase">Base: m</span>
+            <span class="pill pill--pink" id="miniPares">20 conversiones</span>
+          </div>
+        </article>
+
+        <article class="card card--mini">
+          <div class="mini__ico">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          </div>
+          <h3>Precisión</h3>
+          <p>Decimales del resultado</p>
+          <div class="pillbar" role="group" aria-label="Cantidad de decimales">
+            <button class="pill-btn is-active" data-dec="auto">Auto</button>
+            <button class="pill-btn" data-dec="2">2</button>
+            <button class="pill-btn" data-dec="3">3</button>
+            <button class="pill-btn" data-dec="4">4</button>
+            <button class="pill-btn" data-dec="6">6</button>
+          </div>
+        </article>
+
+        <article class="card card--mini">
+          <div class="mini__ico">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3.2 2"/></svg>
+          </div>
+          <h3>Historial</h3>
+          <p id="histCount">0 conversiones</p>
+          <p class="mini__last" id="histLast">Sin registros todavía</p>
+          <div class="mini__foot">
+            <button class="link" id="clearHist">Limpiar</button>
+            <button class="link" data-view="historial">Ver todo</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ VISTA: EQUIVALENCIAS ============ -->
+    <section class="view" id="view-equivalencias">
+      <article class="card card--full">
+        <div class="card__top" style="margin-bottom:14px">
+          <h2>Tabla de equivalencias</h2>
+          <span class="pill pill--soft" id="refBadge">Longitud</span>
+        </div>
+        <p class="clickhint">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 11V7a1.5 1.5 0 0 1 3 0v4"/><path d="M15 11V8.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-1.5a5 5 0 0 1-3.6-1.5L4 15"/></svg>
+          Haz clic en una fila para usar esa unidad como destino.
+        </p>
+        <table class="tbl">
+          <caption id="refCap">1 unidad equivale a… (factores respecto a la unidad base)</caption>
+          <thead><tr><th>Unidad</th><th>Nombre</th><th class="num">Equivalencia</th></tr></thead>
+          <tbody id="refBody"></tbody>
+        </table>
+      </article>
+    </section>
+
+    <!-- ============ VISTA: HISTORIAL ============ -->
+    <section class="view" id="view-historial">
+      <article class="card card--full">
+        <div class="card__top" style="margin-bottom:14px">
+          <h2>Historial de la sesión</h2>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="pill pill--pink" id="histBadge">0</span>
+            <button class="pill-btn" id="histExport">Exportar</button>
+            <button class="pill-btn" id="histClear">Limpiar</button>
+          </div>
+        </div>
+        <div class="hlist" id="histList"></div>
+        <p class="empty" id="histEmpty">Aún no hay conversiones registradas. Haz clic en “Convertir” para guardar una.</p>
+      </article>
+    </section>
+
+    <!-- ============ VISTA: DISEÑO DEL ALGORITMO ============ -->
+    <section class="view" id="view-diseno">
+      <article class="card card--full">
+        <div class="card__top"><h2>Diseño del algoritmo</h2><span class="pill pill--soft">Producto 4</span></div>
+        <p class="card__sub">Menú, variables y datos de entrada, proceso y salida del convertidor.</p>
+
+        <div class="dtabs" role="tablist">
+          <button class="dtab" role="tab" data-pane="menu" aria-selected="true">Menú</button>
+          <button class="dtab" role="tab" data-pane="variables" aria-selected="false">Variables y entrada</button>
+          <button class="dtab" role="tab" data-pane="proceso" aria-selected="false">Proceso</button>
+          <button class="dtab" role="tab" data-pane="salida" aria-selected="false">Salida</button>
+        </div>
+
+        <div class="dpane is-active" id="pane-menu">
+          <h3>Menú de magnitudes (opciones 1 a 6, 0 = salir)</h3>
+          <ul>
+            <li><b>1 · Longitud</b> — mm, cm, m, km, in, ft</li>
+            <li><b>2 · Área</b> — m², cm², in², ft²</li>
+            <li><b>3 · Volumen</b> — m³, L, mL, ft³, gal</li>
+            <li><b>4 · Masa</b> — kg, g, mg, lb, oz</li>
+            <li><b>5 · Tiempo</b> — s, ms, min, h</li>
+            <li><b>6 · Temperatura</b> — °C, °F, K</li>
+          </ul>
+          <div class="dgrid">
+            <div class="dbox"><h4>Reglas</h4><p>Solo se aceptan opciones del 0 al 6. Al elegir la magnitud se listan únicamente sus unidades, así se evita mezclar m con kg.</p></div>
+            <div class="dbox"><h4>Interfaz</h4><p>En la web el menú es el panel “Magnitudes” de la derecha; en consola es una lista numérica con la opción 0 para salir.</p></div>
+          </div>
+        </div>
+
+        <div class="dpane" id="pane-variables">
+          <h3>Diccionario de datos</h3>
+          <table class="tbl">
+            <thead><tr><th>Variable</th><th>Tipo</th><th>Validación</th></tr></thead>
+            <tbody>
+              <tr><td>magnitud</td><td>entero 0–6</td><td>Debe existir en el catálogo; si no, “Opción inválida”.</td></tr>
+              <tr><td>valor</td><td>decimal</td><td>Numérico, no vacío y ≥ 0 (temperatura admite negativos sobre −273,15 °C).</td></tr>
+              <tr><td>unidad_origen</td><td>texto</td><td>Pertenece a la magnitud seleccionada.</td></tr>
+              <tr><td>unidad_destino</td><td>texto</td><td>Pertenece a la magnitud; si es igual al origen, no se convierte.</td></tr>
+              <tr><td>factor_origen</td><td>decimal &gt; 0</td><td>Se consulta en el catálogo, nunca lo digita el usuario.</td></tr>
+              <tr><td>factor_destino</td><td>decimal &gt; 0</td><td>Igual que el anterior.</td></tr>
+              <tr><td>valor_en_base</td><td>decimal</td><td>Resultado intermedio del paso 1.</td></tr>
+              <tr><td>resultado</td><td>decimal</td><td>Se redondea solo al mostrar (Auto, 2, 3, 4 o 6 decimales).</td></tr>
+              <tr><td>historial</td><td>lista</td><td>Guarda hasta 12 conversiones válidas de la sesión.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="dpane" id="pane-proceso">
+          <h3>Fórmulas aplicadas</h3>
+          <ul>
+            <li><b>Lineales:</b> resultado = (valor × factor_origen) ÷ factor_destino, con paso por la unidad base (m, m², m³, kg, s).</li>
+            <li><b>Temperatura:</b> °F = (°C × 1,8) + 32 · °C = (°F − 32) ÷ 1,8 · K = °C + 273,15 · °C = K − 273,15.</li>
+          </ul>
+          <pre class="dcode">LEER magnitud, valor, unidad_origen, unidad_destino
+SI valor no es numérico        → "El dato no es numérico"
+SI valor &lt; 0 y no es temp.     → "No admite negativos"
+SI unidad no pertenece         → "Unidad incompatible"
+
+SI magnitud = temperatura
+    celsius   ← a_celsius(valor, unidad_origen)
+    resultado ← desde_celsius(celsius, unidad_destino)
+SI NO
+    valor_en_base ← valor × factor_origen
+    resultado     ← valor_en_base ÷ factor_destino
+FIN SI
+
+MOSTRAR resultado con su símbolo y el paso a paso
+GUARDAR en historial · REPETIR si el usuario lo pide</pre>
+        </div>
+
+        <div class="dpane" id="pane-salida">
+          <h3>Formato de salida</h3>
+          <div class="dgrid">
+            <div class="dbox"><h4>Resultado</h4><p><code>15 ft = 4,572 m</code><br>El número nunca se muestra solo: siempre lleva su símbolo de unidad.</p></div>
+            <div class="dbox"><h4>Formato regional</h4><p>Coma decimal y punto de miles (es-CO): <code>1.000</code> · <code>4,572</code>.</p></div>
+            <div class="dbox"><h4>Errores</h4><p>Mensajes claros y accionables: dato no numérico, valor negativo, bajo el cero absoluto, unidades incompatibles.</p></div>
+            <div class="dbox"><h4>Repetición</h4><p>Botones “Convertir” y “Nueva”, historial reutilizable (clic en un registro) y atajos <code>Enter</code> / <code>Alt+S</code>.</p></div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Panel lateral derecho -->
+  <aside class="side">
+    <section class="card card--side">
+      <div class="card__top"><h2>Magnitudes</h2><span class="pill pill--soft">6</span></div>
+      <div class="maglist" id="magList"></div>
+    </section>
+
+    <section class="card card--side">
+      <div class="card__top"><h2>Casos rápidos</h2></div>
+      <div class="pillwrap" id="examples"></div>
+    </section>
+  </aside>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* MOTOR:INICIO ==========================================================
+   Motor de cálculo: datos, validaciones y conversión (independiente del DOM)
+   ======================================================================= */
+
+/* Catálogo de magnitudes. Cada unidad guarda su factor respecto a la unidad
+   base del SI de su magnitud (m, m², m³, kg, s). La temperatura es especial
+   porque NO se convierte por factor multiplicativo. */
+const DATA = {
+  longitud: {
+    nombre: "Longitud",
+    base: "m",
+    desc: "Medida de la distancia entre dos puntos: cables, tornillos, pantallas o espacios de trabajo.",
+    unidades: [
+      { s: "m",  n: "Metro",      f: 1 },
+      { s: "mm", n: "Milímetro",  f: 0.001 },
+      { s: "cm", n: "Centímetro", f: 0.01 },
+      { s: "km", n: "Kilómetro",  f: 1000 },
+      { s: "in", n: "Pulgada",    f: 0.0254 },
+      { s: "ft", n: "Pie",        f: 0.3048 }
+    ],
+    ejemplos: [
+      { t: "Tornillo de 8 mm", v: "8",  de: "mm", a: "in" },
+      { t: "Cable de 15 ft",  v: "15",  de: "ft", a: "m" },
+      { t: "Pantalla de 24 in", v: "24", de: "in", a: "cm" },
+      { t: "Sala de 6,5 m",   v: "6,5", de: "m",  a: "ft" }
+    ]
+  },
+  area: {
+    nombre: "Área",
+    base: "m2",
+    desc: "Superficie de dos dimensiones: placas, mesas de trabajo o cobertura de red.",
+    unidades: [
+      { s: "m²",  n: "Metro cuadrado",      f: 1 },
+      { s: "cm²", n: "Centímetro cuadrado", f: 0.0001 },
+      { s: "in²", n: "Pulgada cuadrada",    f: 0.00064516 },
+      { s: "ft²", n: "Pie cuadrado",        f: 0.09290304 }
+    ],
+    ejemplos: [
+      { t: "Placa de 120 cm²", v: "120",  de: "cm²", a: "in²" },
+      { t: "Sala de 250 ft²",  v: "250",  de: "ft²", a: "m²" },
+      { t: "Rack de 0,8 m²",   v: "0,8",  de: "m²",  a: "ft²" }
+    ]
+  },
+  volumen: {
+    nombre: "Volumen",
+    base: "m3",
+    desc: "Espacio ocupado en tres dimensiones: gabinetes, cajas, líquidos refrigerantes.",
+    unidades: [
+      { s: "m³",  n: "Metro cúbico", f: 1 },
+      { s: "L",   n: "Litro",        f: 0.001 },
+      { s: "mL",  n: "Mililitro",    f: 0.000001 },
+      { s: "ft³", n: "Pie cúbico",   f: 0.028316846592 },
+      { s: "gal", n: "Galón (US)",   f: 0.003785411784 }
+    ],
+    ejemplos: [
+      { t: "Caja de 2 ft³",       v: "2",   de: "ft³", a: "L" },
+      { t: "Refrigerante 500 mL", v: "500", de: "mL",  a: "gal" },
+      { t: "Tanque de 40 gal",    v: "40",  de: "gal", a: "L" }
+    ]
+  },
+  masa: {
+    nombre: "Masa",
+    base: "kg",
+    desc: "Cantidad de materia de un equipo o componente: portátiles, servidores, repuestos.",
+    unidades: [
+      { s: "kg", n: "Kilogramo", f: 1 },
+      { s: "g",  n: "Gramo",     f: 0.001 },
+      { s: "mg", n: "Miligramo", f: 0.000001 },
+      { s: "lb", n: "Libra",     f: 0.45359237 },
+      { s: "oz", n: "Onza",      f: 0.028349523125 }
+    ],
+    ejemplos: [
+      { t: "Portátil de 4,5 lb", v: "4,5", de: "lb", a: "kg" },
+      { t: "Router de 750 g",    v: "750", de: "g",  a: "lb" },
+      { t: "Monitor de 64 oz",   v: "64",  de: "oz", a: "kg" }
+    ]
+  },
+  tiempo: {
+    nombre: "Tiempo",
+    base: "s",
+    desc: "Duración de procesos: respaldo de batería, tiempo de ejecución o garantías.",
+    unidades: [
+      { s: "s",   n: "Segundo",     f: 1 },
+      { s: "ms",  n: "Milisegundo", f: 0.001 },
+      { s: "min", n: "Minuto",      f: 60 },
+      { s: "h",   n: "Hora",        f: 3600 }
+    ],
+    ejemplos: [
+      { t: "Respaldo de 1,5 h", v: "1,5",  de: "h",  a: "s" },
+      { t: "Timeout 2500 ms",   v: "2500", de: "ms", a: "s" },
+      { t: "Proceso de 45 min", v: "45",   de: "min", a: "h" }
+    ]
+  },
+  temperatura: {
+    nombre: "Temperatura",
+    base: "°C",
+    especial: true,
+    desc: "Nivel térmico de CPU, GPU o sala de servidores. Usa fórmulas, no factores.",
+    unidades: [
+      { s: "°C", n: "Grado Celsius" },
+      { s: "°F", n: "Grado Fahrenheit" },
+      { s: "K",  n: "Kelvin" }
+    ],
+    ejemplos: [
+      { t: "CPU a 75 °C",  v: "75",  de: "°C", a: "°F" },
+      { t: "Sala a 77 °F", v: "77",  de: "°F", a: "°C" },
+      { t: "GPU a 350 K",  v: "350", de: "K",  a: "°C" }
+    ]
+  }
+};
+
+const ORDEN = ["longitud", "area", "volumen", "masa", "tiempo", "temperatura"];
+const CERO_ABSOLUTO_C = -273.15;
+
+/* --- Utilidades numéricas ---------------------------------------------- */
+
+/** Convierte texto del usuario a número aceptando coma o punto decimal. */
+function parsearValor(texto) {
+  if (texto === null || texto === undefined) return { ok: false, motivo: "vacio" };
+  const original = String(texto).trim();
+  if (original === "") return { ok: false, motivo: "vacio" };
+  let s = original.replace(/\s+/g, "").replace(/[^\d.,+\-eE]/g, "");
+  if (s === "" || s === "+" || s === "-" || s === "." || s === ",") return { ok: false, motivo: "formato" };
+  const tieneComa = s.includes(","), tienePunto = s.includes(".");
+  if (tieneComa && tienePunto) {
+    // 1.234,56  -> punto = miles | 1,234.56 -> coma = miles
+    if (s.lastIndexOf(",") > s.lastIndexOf(".")) s = s.replace(/\./g, "").replace(",", ".");
+    else s = s.replace(/,/g, "");
+  } else if (tieneComa) {
+    const partes = s.split(",");
+    s = partes.length > 2 ? s.replace(/,/g, "") : s.replace(",", ".");
+  }
+  if (!/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(s)) return { ok: false, motivo: "formato" };
+  const n = Number(s);
+  if (!isFinite(n)) return { ok: false, motivo: "formato" };
+  return { ok: true, valor: n };
+}
+
+/** Fahrenheit / Kelvin -> Celsius */
+function aCelsius(v, u) {
+  if (u === "°C") return v;
+  if (u === "°F") return (v - 32) / 1.8;
+  if (u === "K") return v - 273.15;
+  return NaN;
+}
+/** Celsius -> Fahrenheit / Kelvin */
+function desdeCelsius(c, u) {
+  if (u === "°C") return c;
+  if (u === "°F") return c * 1.8 + 32;
+  if (u === "K") return c + 273.15;
+  return NaN;
+}
+
+/** Devuelve el factor de la unidad dentro de su magnitud. */
+function factorDe(cat, u) {
+  const m = DATA[cat];
+  const un = m.unidades.find(x => x.s === u);
+  return un && typeof un.f === "number" ? un.f : null;
+}
+
+/**
+ * Convierte `valor` de la unidad `de` a la unidad `a` dentro de la magnitud `cat`.
+ * Retorna { ok, resultado, pasos[], factor, error }
+ */
+function convertir(cat, valor, de, a) {
+  const m = DATA[cat];
+  if (!m) return { ok: false, error: "Magnitud no reconocida." };
+  const unidades = m.unidades.map(u => u.s);
+  if (!unidades.includes(de)) return { ok: false, error: "La unidad de origen no pertenece a la magnitud." };
+  if (!unidades.includes(a))  return { ok: false, error: "La unidad de destino no pertenece a la magnitud." };
+  if (!isFinite(valor)) return { ok: false, error: "El valor ingresado no es un número válido." };
+
+  const pasos = [];
+
+  // --- Caso especial: temperatura (fórmulas, no factores) ---
+  if (m.especial) {
+    if (aCelsius(valor, de) < CERO_ABSOLUTO_C - 1e-9) {
+      return { ok: false, error: "El valor está por debajo del cero absoluto (−273,15 °C)." };
+    }
+    if (de === a) {
+      pasos.push({ t: "Origen y destino son iguales", d: "no se requiere conversión: " + valor + " " + de });
+      return { ok: true, resultado: valor, pasos, factor: 1, iguales: true };
+    }
+    const c = aCelsius(valor, de);
+    if (de === "°C")      pasos.push({ t: "Partimos de Celsius", d: "T_°C = " + fmt(valor) + " °C" });
+    else if (de === "°F") pasos.push({ t: "Convertimos °F a °C", d: "°C = (°F − 32) ÷ 1,8 = (" + fmt(valor) + " − 32) ÷ 1,8 = " + fmt(c) + " °C" });
+    else                  pasos.push({ t: "Convertimos K a °C", d: "°C = K − 273,15 = " + fmt(valor) + " − 273,15 = " + fmt(c) + " °C" });
+
+    let res;
+    if (a === "°C")      res = c;
+    else if (a === "°F") { res = c * 1.8 + 32; pasos.push({ t: "De Celsius a Fahrenheit", d: "°F = (°C × 1,8) + 32 = (" + fmt(c) + " × 1,8) + 32 = " + fmt(res) + " °F" }); }
+    else                 { res = c + 273.15;   pasos.push({ t: "De Celsius a Kelvin", d: "K = °C + 273,15 = " + fmt(c) + " + 273,15 = " + fmt(res) + " K" }); }
+    if (a === "°C") pasos.push({ t: "Resultado en Celsius", d: "T_°C = " + fmt(res) + " °C" });
+    return { ok: true, resultado: res, pasos, factor: null, especial: true };
+  }
+
+  // --- Caso general: factor multiplicativo con paso por unidad base ---
+  const fDe = factorDe(cat, de), fA = factorDe(cat, a);
+  if (de === a) {
+    pasos.push({ t: "Origen y destino son iguales", d: "no se requiere conversión: " + valor + " " + de });
+    return { ok: true, resultado: valor, pasos, factor: 1, iguales: true };
+  }
+  const enBase = valor * fDe;
+  pasos.push({
+    t: "Paso 1 · llevar a la unidad base (" + m.base + ")",
+    d: fDe === 1
+      ? fmt(valor) + " " + de + " ya está en la unidad base = " + fmt(enBase) + " " + m.base
+      : fmt(valor) + " " + de + " × " + fmt(fDe) + " = " + fmt(enBase) + " " + m.base
+  });
+  const res = enBase / fA;
+  const directo = fDe / fA;
+  pasos.push({
+    t: "Paso 2 · pasar a la unidad destino (" + a + ")",
+    d: fA === 1
+      ? "ya está en " + m.base + " (unidad destino): no se divide → " + fmt(res) + " " + a
+      : fmt(enBase) + " " + m.base + " ÷ " + fmt(fA) + " = " + fmt(res) + " " + a
+  });
+  pasos.push({ t: "Factor directo", d: "1 " + de + " = " + fmt(directo) + " " + a + "  (y 1 " + a + " = " + fmt(1 / directo) + " " + de + ")" });
+  return { ok: true, resultado: res, pasos, factor: directo };
+}
+
+/** Formato numérico legible en español (coma decimal, punto de miles). */
+function fmt(n, dec) {
+  if (!isFinite(n)) return "—";
+  if (typeof dec === "number") {
+    return new Intl.NumberFormat("es-CO", { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(n);
+  }
+  const abs = Math.abs(n);
+  if (n !== 0 && (abs >= 1e12 || abs < 1e-7)) return n.toExponential(4).replace(".", ",");
+  return new Intl.NumberFormat("es-CO", { maximumSignificantDigits: 9 }).format(n);
+}
+
+/** Valida el valor según la magnitud (solo temperatura admite negativos). */
+function validarValor(cat, n, unidad) {
+  const m = DATA[cat];
+  if (m.especial) {
+    const c = aCelsius(n, unidad);
+    if (c < CERO_ABSOLUTO_C - 1e-9) return { ok: false, msg: "Valor inválido: está por debajo del cero absoluto (−273,15 °C)." };
+    return { ok: true };
+  }
+  if (n < 0) return { ok: false, msg: "Valor inválido: la " + m.nombre.toLowerCase() + " no admite cantidades negativas." };
+  return { ok: true };
+}
+/* MOTOR:FIN ============================================================= */
+
+/* ===================== SESIÓN / LOGIN ===================== */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const CUENTA = { correo: "aprendiz@adso.sena.edu.co", clave: "adso2026", nombre: "Aprendiz ADSO" };
+  const ESTADO = { cat: "longitud", dec: "auto", ultimo: null, usuario: "Invitado", correo: "" };
+  let historial = [];
+
+  /* ---------- utilidades de almacenamiento (tolerantes) ---------- */
+  function guardar(clave, valor) { try { localStorage.setItem(clave, valor); } catch (e) {} }
+  function leer(clave) { try { return localStorage.getItem(clave); } catch (e) { return null; } }
+  function borrar(clave) { try { localStorage.removeItem(clave); } catch (e) {} }
+
+  /* ---------- iconos de magnitudes ---------- */
+  const ICO = {
+    longitud: '<path d="M3 8h18v8H3z"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/>',
+    area: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9.5h17M9.5 3.5v17"/>',
+    volumen: '<path d="M12 2.8 20 7v10l-8 4.2L4 17V7z"/><path d="M4 7l8 4.2L20 7M12 11.2V21"/>',
+    masa: '<path d="M4 20h16"/><path d="M12 20V9"/><circle cx="12" cy="5.5" r="2.6"/><path d="M6.5 9h11"/>',
+    tiempo: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3.2 2"/>',
+    temperatura: '<path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v6.2"/>'
+  };
+  const ico = (clave, size) =>
+    '<svg width="' + (size || 18) + '" height="' + (size || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + ICO[clave] + '</svg>';
+
+  const el = {
+    loginView: $("loginView"), appView: $("appView"), loginForm: $("loginForm"),
+    loginUser: $("loginUser"), loginPass: $("loginPass"), loginMsg: $("loginMsg"),
+    avatar: $("avatar"), logoutBtn: $("logoutBtn"),
+    magList: $("magList"), catBadge: $("catBadge"), catDesc: $("catDesc"), topChipTxt: $("topChipTxt"),
+    valor: $("valor"), origen: $("origen"), destino: $("destino"), valorHint: $("valorHint"), baseTxt: $("baseTxt"),
+    result: $("result"), resLabel: $("resLabel"), resValue: $("resValue"), resUnit: $("resUnit"), resEq: $("resEq"),
+    stepList: $("stepList"), stepsEmpty: $("stepsEmpty"), factorBox: $("factorBox"), factorTxt: $("factorTxt"),
+    refBody: $("refBody"), refCap: $("refCap"), refBadge: $("refBadge"),
+    histList: $("histList"), histEmpty: $("histEmpty"), histCount: $("histCount"), histLast: $("histLast"), histBadge: $("histBadge"),
+    miniIco: $("miniIco"), miniCat: $("miniCat"), miniUnidades: $("miniUnidades"), miniBar: $("miniBar"),
+    miniBase: $("miniBase"), miniPares: $("miniPares"),
+    examples: $("examples"), decBadge: $("decBadge"), toast: $("toast"), viewTitle: $("viewTitle")
+  };
+
+  /* ---------- toast ---------- */
+  let tTimer;
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    clearTimeout(tTimer);
+    tTimer = setTimeout(() => el.toast.classList.remove("show"), 2200);
+  }
+
+  /* ================= AUTENTICACIÓN ================= */
+  /* Los usuarios se guardan en el navegador (localStorage). La contraseña se
+     almacena como hash didáctico con sal: suficiente para el ejercicio, pero
+     no sustituye un cifrado real en producción. */
+  const RE_MAIL = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+  const DEMO = { nombre: "Aprendiz ADSO", correo: "aprendiz@adso.sena.edu.co", clave: "adso2026" };
+  const OJO = '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+  const OJO_OFF = '<path d="M3 3l18 18"/><path d="M10.6 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 4.1"/><path d="M6.3 7.4A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 3.7-.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
+
+  function hashClave(correo, clave) {
+    const texto = String(correo).toLowerCase() + "::" + clave + "::convertech";
+    let h = 0x811c9dc5;
+    for (let r = 0; r < 3; r++) {
+      for (let i = 0; i < texto.length; i++) {
+        h ^= texto.charCodeAt(i);
+        h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+      }
+    }
+    return ("0000000" + h.toString(16)).slice(-8);
+  }
+
+  let USUARIOS = [];
+  function cargarUsuarios() {
+    try { const r = localStorage.getItem("convertech-usuarios"); USUARIOS = r ? JSON.parse(r) : []; } catch (e) { USUARIOS = []; }
+    if (!Array.isArray(USUARIOS)) USUARIOS = [];
+    if (!USUARIOS.length) {
+      USUARIOS = [{ nombre: DEMO.nombre, correo: DEMO.correo, hash: hashClave(DEMO.correo, DEMO.clave), creado: new Date().toISOString(), demo: true }];
+      guardarUsuarios();
+    }
+  }
+  function guardarUsuarios() { try { localStorage.setItem("convertech-usuarios", JSON.stringify(USUARIOS)); } catch (e) {} }
+  function buscarUsuario(correo) {
+    const c = String(correo).trim().toLowerCase();
+    return USUARIOS.filter(function (u) { return u.correo === c; })[0] || null;
+  }
+
+  function aviso(id, tipo, texto) {
+    const caja = $(id);
+    caja.className = "msg show msg--" + tipo;
+    caja.innerHTML = (tipo === "err"
+      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>'
+      : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>')
+      + "<span>" + texto + "</span>";
+  }
+  function msg(tipo, texto) { aviso("loginMsg", tipo, texto); }
+  function regMsg(tipo, texto) { aviso("regMsg", tipo, texto); }
+  function msgClear() { $("loginMsg").className = "msg"; $("loginMsg").textContent = ""; }
+  function regClear() { $("regMsg").className = "msg"; $("regMsg").textContent = ""; }
+  function resetMsg(tipo, texto) { aviso("resetMsg", tipo, texto); }
+  function resetClear() { $("resetMsg").className = "msg"; $("resetMsg").textContent = ""; }
+
+  function mostrarPanel(cual) {
+    $("panelLogin").hidden = cual !== "login";
+    $("panelRegistro").hidden = cual !== "registro";
+    $("panelReset").hidden = cual !== "reset";
+    msgClear(); regClear(); resetClear();
+    setTimeout(function () {
+      const foco = cual === "registro" ? $("regNombre") : cual === "reset" ? $("resCorreo") : el.loginUser;
+      foco.focus();
+    }, 30);
+  }
+  $("goRegister").addEventListener("click", function () { mostrarPanel("registro"); });
+  $("goLogin").addEventListener("click", function () { mostrarPanel("login"); });
+  $("goLoginFromReset").addEventListener("click", function () { mostrarPanel("login"); });
+
+  function alternarOjo(input, icono) {
+    const esTexto = input.type === "text";
+    input.type = esTexto ? "password" : "text";
+    $(icono).innerHTML = esTexto ? OJO : OJO_OFF;
+  }
+  $("togglePass").addEventListener("click", function () { alternarOjo(el.loginPass, "eyeIcon"); });
+  $("togglePass2").addEventListener("click", function () { alternarOjo($("regClave"), "eyeIcon2"); });
+
+  $("demoBtn").addEventListener("click", function () {
+    el.loginUser.value = DEMO.correo;
+    el.loginPass.value = DEMO.clave;
+    el.loginUser.classList.remove("has-bad"); el.loginPass.classList.remove("has-bad");
+    msg("ok", "Cuenta de prueba cargada. Presiona “Iniciar sesión”.");
+    el.loginPass.focus();
+  });
+
+  $("forgotBtn").addEventListener("click", function () {
+    $("resCorreo").value = el.loginUser.value.trim();
+    mostrarPanel("reset");
+  });
+
+  /* --- actualizar contraseña de una cuenta existente --- */
+  $("resetForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    const correo = $("resCorreo").value.trim().toLowerCase();
+    const clave = $("resClave").value;
+    const clave2 = $("resClave2").value;
+    ["resCorreo", "resClave", "resClave2"].forEach(function (id) { $(id).classList.remove("has-bad"); });
+
+    if (!correo) { $("resCorreo").classList.add("has-bad"); resetMsg("err", "Escribe el correo con el que te registraste."); $("resCorreo").focus(); return; }
+    if (!RE_MAIL.test(correo)) { $("resCorreo").classList.add("has-bad"); resetMsg("err", "El correo no tiene un formato válido (ejemplo@dominio.com)."); $("resCorreo").focus(); return; }
+    const usuario = buscarUsuario(correo);
+    if (!usuario) { $("resCorreo").classList.add("has-bad"); resetMsg("err", "No hay ninguna cuenta registrada con ese correo."); return; }
+    if (clave.length < 6) { $("resClave").classList.add("has-bad"); resetMsg("err", "La contraseña debe tener al menos 6 caracteres."); $("resClave").focus(); return; }
+    if (clave !== clave2) { $("resClave2").classList.add("has-bad"); resetMsg("err", "Las contraseñas no coinciden. Vuelve a escribirla."); $("resClave2").focus(); return; }
+
+    usuario.hash = hashClave(correo, clave);
+    guardarUsuarios();
+    resetMsg("ok", "Contraseña actualizada. Ya puedes iniciar sesión.");
+    setTimeout(function () {
+      $("resetForm").reset();
+      el.loginUser.value = correo;
+      el.loginPass.value = "";
+      mostrarPanel("login");
+      el.loginPass.focus();
+    }, 700);
+  });
+
+  /* --- medidor de seguridad de la contraseña --- */
+  $("regClave").addEventListener("input", function () {
+    const v = this.value;
+    let puntos = 0;
+    if (v.length >= 6) puntos++;
+    if (v.length >= 10) puntos++;
+    if (/[A-ZÁÉÍÓÚÑ]/.test(v) && /[a-záéíóúñ]/.test(v)) puntos++;
+    if (/\d/.test(v)) puntos++;
+    if (/[^\w\s]/.test(v)) puntos++;
+    const niveles = [
+      { w: "8%", c: "#e0486a", t: "Seguridad: muy débil" },
+      { w: "26%", c: "#e0486a", t: "Seguridad: débil" },
+      { w: "52%", c: "#e8a33d", t: "Seguridad: media" },
+      { w: "74%", c: "#e8a33d", t: "Seguridad: aceptable" },
+      { w: "88%", c: "#38c172", t: "Seguridad: buena" },
+      { w: "100%", c: "#38c172", t: "Seguridad: fuerte" }
+    ];
+    const n = v ? Math.max(0, Math.min(5, puntos)) : 0;
+    const barra = $("strengthBar");
+    barra.style.width = niveles[n].w;
+    barra.style.background = niveles[n].c;
+    $("strengthTxt").textContent = v ? niveles[n].t : "Seguridad: escribe una contraseña";
+  });
+
+  function iniciales(nombre) {
+    const p = String(nombre).replace(/@.*$/, "").split(/[.\s_-]+/).filter(Boolean);
+    if (!p.length) return "AD";
+    if (p.length === 1) return p[0].slice(0, 2).toUpperCase();
+    const a = p[0][0];
+    let b = p[1][0];
+    if (b.toUpperCase() === a.toUpperCase()) b = p[1][1] || p[0][1] || "D";
+    return (a + b).toUpperCase();
+  }
+
+  function abrirApp() {
+    el.avatar.textContent = iniciales(ESTADO.usuario);
+    el.avatar.title = "Sesión: " + ESTADO.usuario;
+    $("avName").textContent = ESTADO.usuario;
+    $("avMail").textContent = ESTADO.correo || "";
+    cerrarPops();
+    el.loginView.style.display = "none";
+    el.appView.hidden = false;
+    window.scrollTo(0, 0);
+    toast("Bienvenido, " + String(ESTADO.usuario).split(" ")[0]);
+  }
+
+  el.loginForm.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    const correo = el.loginUser.value.trim().toLowerCase();
+    const clave = el.loginPass.value;
+    el.loginUser.classList.remove("has-bad"); el.loginPass.classList.remove("has-bad");
+
+    if (!correo) { el.loginUser.classList.add("has-bad"); msg("err", "Ingresa tu correo electrónico."); el.loginUser.focus(); return; }
+    if (!RE_MAIL.test(correo)) { el.loginUser.classList.add("has-bad"); msg("err", "El correo no tiene un formato válido (ejemplo@dominio.com)."); el.loginUser.focus(); return; }
+    if (!clave) { el.loginPass.classList.add("has-bad"); msg("err", "Ingresa tu contraseña."); el.loginPass.focus(); return; }
+
+    const usuario = buscarUsuario(correo);
+    if (!usuario) {
+      el.loginUser.classList.add("has-bad");
+      msg("err", "No hay ninguna cuenta con ese correo. Regístrate para crearla.");
+      return;
+    }
+    if (usuario.hash !== hashClave(correo, clave)) {
+      el.loginPass.classList.add("has-bad");
+      msg("err", "Contraseña incorrecta. Verifica e inténtalo de nuevo.");
+      el.loginPass.select();
+      return;
+    }
+    ESTADO.usuario = usuario.nombre;
+    ESTADO.correo = usuario.correo;
+    if ($("remember").checked) guardar("convertech-sesion", usuario.correo); else borrar("convertech-sesion");
+    msg("ok", "Acceso concedido. Cargando el convertidor…");
+    setTimeout(abrirApp, 340);
+  });
+
+  $("registerForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    const nombre = $("regNombre").value.trim().replace(/\s+/g, " ");
+    const correo = $("regCorreo").value.trim().toLowerCase();
+    const clave = $("regClave").value;
+    const clave2 = $("regClave2").value;
+    ["regNombre", "regCorreo", "regClave", "regClave2"].forEach(function (id) { $(id).classList.remove("has-bad"); });
+
+    if (nombre.length < 3 || !/[a-zA-ZÁÉÍÓÚÑáéíóúñ]/.test(nombre)) {
+      $("regNombre").classList.add("has-bad"); regMsg("err", "Escribe tu nombre completo (mínimo 3 letras)."); $("regNombre").focus(); return;
+    }
+    if (!correo) { $("regCorreo").classList.add("has-bad"); regMsg("err", "Ingresa un correo electrónico."); $("regCorreo").focus(); return; }
+    if (!RE_MAIL.test(correo)) { $("regCorreo").classList.add("has-bad"); regMsg("err", "El correo no tiene un formato válido (ejemplo@dominio.com)."); $("regCorreo").focus(); return; }
+    if (buscarUsuario(correo)) {
+      $("regCorreo").classList.add("has-bad");
+      regMsg("err", "Ya existe una cuenta con ese correo. Inicia sesión o usa otro.");
+      return;
+    }
+    if (clave.length < 6) { $("regClave").classList.add("has-bad"); regMsg("err", "La contraseña debe tener al menos 6 caracteres."); $("regClave").focus(); return; }
+    if (clave !== clave2) { $("regClave2").classList.add("has-bad"); regMsg("err", "Las contraseñas no coinciden. Vuelve a escribirla."); $("regClave2").focus(); return; }
+    if (!$("regTerms").checked) { regMsg("err", "Debes aceptar el tratamiento de datos para crear la cuenta."); return; }
+
+    USUARIOS.push({ nombre: nombre, correo: correo, hash: hashClave(correo, clave), creado: new Date().toISOString() });
+    guardarUsuarios();
+    ESTADO.usuario = nombre;
+    ESTADO.correo = correo;
+    guardar("convertech-sesion", correo);
+    regMsg("ok", "Cuenta creada correctamente. Entrando al convertidor…");
+    setTimeout(function () {
+      $("registerForm").reset();
+      $("strengthBar").style.width = "0";
+      $("strengthTxt").textContent = "Seguridad: escribe una contraseña";
+      abrirApp();
+    }, 420);
+  });
+
+  function cerrarSesion() {
+    el.toast.classList.remove("show");
+    borrar("convertech-sesion");
+    ESTADO.correo = "";
+    el.loginPass.value = "";
+    $("remember").checked = false;
+    el.appView.hidden = true;
+    el.loginView.style.display = "grid";
+    cerrarPops();
+    mostrarPanel("login");
+  }
+  el.logoutBtn.addEventListener("click", cerrarSesion);
+  $("avLogout").addEventListener("click", cerrarSesion);
+
+  /* --- desplegables (avatar y magnitud) --- */
+  function cerrarPops() {
+    ["avMenu", "magPop"].forEach(function (id) { $(id).hidden = true; });
+    el.avatar.setAttribute("aria-expanded", "false");
+    $("magChip").setAttribute("aria-expanded", "false");
+  }
+  function alternarPop(boton, pop) {
+    const abierto = !$(pop).hidden;
+    cerrarPops();
+    if (!abierto) { $(pop).hidden = false; boton.setAttribute("aria-expanded", "true"); }
+  }
+  el.avatar.addEventListener("click", function (e) { e.stopPropagation(); alternarPop(el.avatar, "avMenu"); });
+  $("magChip").addEventListener("click", function (e) { e.stopPropagation(); alternarPop($("magChip"), "magPop"); });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest(".avmenu") && !e.target.closest(".dropdown")) cerrarPops();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrarPops(); });
+
+  /* ================= NAVEGACIÓN ================= */
+  const TITULOS = {
+    convertidor: "Convertidor de unidades",
+    equivalencias: "Tabla de equivalencias",
+    historial: "Historial de la sesión",
+    diseno: "Diseño del algoritmo"
+  };
+  function setView(vista) {
+    document.querySelectorAll(".view").forEach(function (s) {
+      s.classList.toggle("is-active", s.id === "view-" + vista);
+    });
+    document.querySelectorAll(".rail__btn[data-view]").forEach(function (b) {
+      b.classList.toggle("is-active", b.dataset.view === vista);
+      b.setAttribute("aria-current", b.dataset.view === vista ? "page" : "false");
+    });
+    el.viewTitle.textContent = TITULOS[vista] || "Convertidor";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  document.querySelectorAll("[data-view]").forEach(function (b) {
+    b.addEventListener("click", function () { setView(b.dataset.view); });
+  });
+
+  /* pestañas de la vista “Diseño” */
+  document.querySelectorAll(".dtab").forEach(function (t) {
+    t.addEventListener("click", function () {
+      document.querySelectorAll(".dtab").forEach(function (x) { x.setAttribute("aria-selected", String(x === t)); });
+      document.querySelectorAll(".dpane").forEach(function (p) {
+        p.classList.toggle("is-active", p.id === "pane-" + t.dataset.pane);
+      });
+    });
+  });
+
+  /* ================= MENÚ DE MAGNITUDES ================= */
+  function pares(n) { return n * (n - 1); }
+  function pintarMenu() {
+    el.magList.innerHTML = "";
+    ORDEN.forEach(function (clave) {
+      const m = DATA[clave];
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "magrow";
+      b.dataset.cat = clave;
+      b.setAttribute("aria-pressed", String(clave === ESTADO.cat));
+      b.innerHTML = '<span class="magrow__ico">' + ico(clave, 17) + '</span>' +
+        '<span class="magrow__txt"><b>' + m.nombre + '</b><small>' + m.unidades.length + ' unidades · ' + pares(m.unidades.length) + ' conversiones</small></span>' +
+        '<span class="magrow__mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>';
+      b.addEventListener("click", function () { setView("convertidor"); seleccionarMagnitud(clave); });
+      el.magList.appendChild(b);
+    });
+  }
+
+  const NOMBRE_CORTO = {
+    "Grado Celsius": "Celsius", "Grado Fahrenheit": "Fahrenheit",
+    "Metro cuadrado": "Metro cuad.", "Centímetro cuadrado": "Centím. cuad.",
+    "Pulgada cuadrada": "Pulgada cuad.", "Pie cuadrado": "Pie cuad.",
+    "Metro cúbico": "Metro cúbico", "Pulgada": "Pulgada"
+  };
+  function nombreCorto(u) { return NOMBRE_CORTO[u.n] || u.n; }
+
+  function pintarUnidades() {
+    const m = DATA[ESTADO.cat];
+    const prevDe = el.origen.value, prevA = el.destino.value;
+    el.origen.innerHTML = ""; el.destino.innerHTML = "";
+    m.unidades.forEach(function (u) {
+      [el.origen, el.destino].forEach(function (sel) {
+        const o = document.createElement("option");
+        o.value = u.s; o.textContent = nombreCorto(u) + " (" + u.s + ")";
+        o.title = u.n + " (" + u.s + ")";
+        sel.appendChild(o);
+      });
+    });
+    const lista = m.unidades.map(function (u) { return u.s; });
+    el.origen.value = lista.indexOf(prevDe) > -1 ? prevDe : lista[0];
+    el.destino.value = (lista.indexOf(prevA) > -1 && prevA !== el.origen.value) ? prevA : (lista[1] || lista[0]);
+  }
+
+  function pintarTabla() {
+    const m = DATA[ESTADO.cat];
+    el.refBody.innerHTML = "";
+    el.refBadge.textContent = m.nombre;
+    el.refCap.textContent = m.especial
+      ? "Fórmulas de conversión (la temperatura no usa factores multiplicativos)."
+      : "1 unidad equivale a… (factores respecto a " + m.base + ")";
+    const simbolos = m.unidades.map(function (u) { return u.s; });
+    if (m.especial) {
+      [["°F = (°C × 1,8) + 32", "Celsius a Fahrenheit"],
+       ["°C = (°F − 32) ÷ 1,8", "Fahrenheit a Celsius"],
+       ["K = °C + 273,15", "Celsius a Kelvin"],
+       ["°C = K − 273,15", "Kelvin a Celsius"]].forEach(function (f) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = "<td>" + f[0] + "</td><td>" + f[1] + "</td><td class='num'>fórmula</td>";
+        el.refBody.appendChild(tr);
+      });
+      return;
+    }
+    m.unidades.forEach(function (u) {
+      const tr = document.createElement("tr");
+      tr.dataset.unidad = u.s;
+      tr.tabIndex = 0;
+      tr.setAttribute("role", "button");
+      tr.title = "Usar " + u.s + " como unidad de destino";
+      tr.innerHTML = "<td>1 " + u.s + "</td><td>" + u.n + "</td><td class='num'>" +
+        (u.f === 1 ? "unidad base" : fmt(u.f) + " " + m.base) + "</td>";
+      function usarUnidad() {
+        el.destino.value = u.s;
+        if (el.origen.value === u.s) {
+          const otra = simbolos.filter(function (x) { return x !== u.s; })[0];
+          if (otra) el.origen.value = otra;
+        }
+        setView("convertidor");
+        convertirAhora(false);
+        toast("Unidad de destino: " + u.s);
+      }
+      tr.addEventListener("click", usarUnidad);
+      tr.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); usarUnidad(); } });
+      el.refBody.appendChild(tr);
+    });
+  }
+
+  function pintarEjemplos() {
+    el.examples.innerHTML = "";
+    DATA[ESTADO.cat].ejemplos.forEach(function (e) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill-case";
+      b.textContent = e.t;
+      b.addEventListener("click", function () {
+        setView("convertidor");
+        el.valor.value = e.v;
+        const lista = DATA[ESTADO.cat].unidades.map(function (u) { return u.s; });
+        if (lista.indexOf(e.de) > -1) el.origen.value = e.de;
+        if (lista.indexOf(e.a) > -1) el.destino.value = e.a;
+        convertirAhora(true);
+      });
+      el.examples.appendChild(b);
+    });
+  }
+
+  function seleccionarMagnitud(clave) {
+    ESTADO.cat = clave;
+    const m = DATA[clave];
+    el.catBadge.textContent = m.nombre;
+    el.catDesc.textContent = m.desc;
+    el.topChipTxt.textContent = m.nombre;
+    el.baseTxt.textContent = m.base;
+    el.miniIco.innerHTML = ico(clave, 19);
+    el.miniCat.textContent = m.nombre;
+    el.miniUnidades.textContent = m.unidades.length + " unidades disponibles";
+    el.miniBase.textContent = "Base: " + m.base;
+    el.miniPares.textContent = pares(m.unidades.length) + " conversiones";
+    el.miniBar.style.width = Math.min(100, Math.round((m.unidades.length / 5) * 100)) + "%";
+    pintarMenu(); pintarUnidades(); pintarTabla(); pintarEjemplos(); pintarPopMagnitudes();
+    limpiarHint();
+    convertirAhora(false);
+  }
+
+  /* --- desplegable de magnitudes del encabezado --- */
+  function pintarPopMagnitudes() {
+    const pop = $("magPop");
+    pop.innerHTML = "";
+    ORDEN.forEach(function (clave) {
+      const m = DATA[clave];
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pop__item";
+      b.setAttribute("aria-pressed", String(clave === ESTADO.cat));
+      b.innerHTML = '<span style="color:var(--purple);display:grid;place-items:center">' + ico(clave, 16) + "</span>" +
+        "<span>" + m.nombre + "</span>" +
+        '<span class="pop__check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>';
+      b.addEventListener("click", function () {
+        seleccionarMagnitud(clave);
+        setView("convertidor");
+        cerrarPops();
+      });
+      pop.appendChild(b);
+    });
+  }
+
+  /* ================= CONVERSIÓN ================= */
+  function limpiarHint() {
+    el.valor.classList.remove("has-bad");
+    const b = document.getElementById("baseTxt");
+    if (b) b.textContent = DATA[ESTADO.cat].base;
+  }
+  function estadoVacio(texto) {
+    el.result.className = "result is-empty";
+    el.resLabel.textContent = "Resultado";
+    el.resValue.textContent = "—";
+    el.resUnit.textContent = "";
+    el.resEq.textContent = texto;
+    el.stepList.innerHTML = "";
+    el.stepsEmpty.style.display = "block";
+    el.stepsEmpty.textContent = "Aquí verás el paso a paso con los factores aplicados.";
+    el.factorBox.hidden = true;
+  }
+  function estadoError(texto) {
+    el.result.className = "result is-bad";
+    el.resLabel.textContent = "Error de validación";
+    el.resValue.textContent = texto;
+    el.resUnit.textContent = "";
+    el.resEq.textContent = "Corrige el dato y vuelve a intentarlo.";
+    el.stepList.innerHTML = "";
+    el.stepsEmpty.style.display = "block";
+    el.stepsEmpty.textContent = "No se ejecutó el cálculo por un error de validación.";
+    el.factorBox.hidden = true;
+  }
+
+  function convertirAhora(guardarEnHistorial) {
+    const de = el.origen.value, a = el.destino.value;
+    const dec = ESTADO.dec === "auto" ? undefined : Number(ESTADO.dec);
+    const crudo = el.valor.value;
+
+    if (String(crudo).trim() === "") { limpiarHint(); estadoVacio("Escribe un valor para ejecutar la conversión."); return; }
+
+    const p = parsearValor(crudo);
+    if (!p.ok) {
+      el.valor.classList.add("has-bad");
+      estadoError("«" + crudo + "» no es un número válido.");
+      return;
+    }
+    const v = validarValor(ESTADO.cat, p.valor, de);
+    if (!v.ok) { el.valor.classList.add("has-bad"); estadoError(v.msg); return; }
+    limpiarHint();
+
+    const r = convertir(ESTADO.cat, p.valor, de, a);
+    if (!r.ok) { estadoError(r.error); return; }
+
+    el.result.className = "result";
+    el.resLabel.textContent = "Resultado";
+    el.resValue.textContent = fmt(r.resultado, dec);
+    el.resUnit.textContent = a;
+    el.resEq.textContent = fmt(p.valor, dec) + " " + de + "  =  " + fmt(r.resultado, dec) + " " + a;
+
+    el.stepList.innerHTML = "";
+    r.pasos.forEach(function (s, i) {
+      const li = document.createElement("li");
+      li.className = "step";
+      li.innerHTML = '<span class="step__n">' + (i + 1) + "</span><div><b>" + s.t + "</b><code>" + s.d + "</code></div>";
+      el.stepList.appendChild(li);
+    });
+    el.stepsEmpty.style.display = "none";
+
+    const factor = r.especial
+      ? (r.iguales ? "misma escala" : "fórmulas °C ↔ °F ↔ K")
+      : (r.iguales ? "misma unidad" : "1 " + de + " = " + fmt(r.factor) + " " + a);
+    el.factorTxt.textContent = factor;
+    el.factorBox.hidden = false;
+
+    ESTADO.ultimo = { valor: p.valor, de: de, a: a, res: r.resultado, dec: dec };
+
+    if (guardarEnHistorial && !r.iguales) {
+      historial.unshift({
+        cat: DATA[ESTADO.cat].nombre, catKey: ESTADO.cat,
+        valor: String(p.valor), de: de, a: a,
+        texto: fmt(p.valor, dec) + " " + de + " → " + fmt(r.resultado, dec) + " " + a,
+        hora: new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })
+      });
+      historial = historial.slice(0, 12);
+      guardarHistorial();
+      pintarHistorial();
+    }
+  }
+
+  /* ================= HISTORIAL ================= */
+  function guardarHistorial() { try { localStorage.setItem("convertech-hist", JSON.stringify(historial)); } catch (e) {} }
+  function cargarHistorial() {
+    try { const r = localStorage.getItem("convertech-hist"); return r ? JSON.parse(r) : []; } catch (e) { return []; }
+  }
+  function pintarHistorial() {
+    el.histList.innerHTML = "";
+    el.histBadge.textContent = historial.length;
+    el.histCount.textContent = historial.length + (historial.length === 1 ? " conversión" : " conversiones");
+    el.histLast.textContent = historial.length ? historial[0].texto : "Sin registros todavía";
+    el.histEmpty.style.display = historial.length ? "none" : "block";
+
+    historial.forEach(function (h, indice) {
+      const fila = document.createElement("div");
+      fila.className = "hrow";
+      fila.innerHTML = '<button type="button" class="hrow__body" title="Clic para reutilizar esta conversión">' +
+        '<span class="hrow__in">' + h.cat + " · " + fmt(Number(h.valor)) + " " + h.de + "</span><br>" +
+        '<span class="hrow__out">= ' + h.texto.split("→")[1].trim() + "</span></button>" +
+        '<span class="hrow__time">' + h.hora + "</span>" +
+        '<button type="button" class="hrow__del" title="Eliminar del historial" aria-label="Eliminar ' + h.texto + '">' +
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></svg></button>';
+      fila.querySelector(".hrow__body").addEventListener("click", function () {
+        setView("convertidor");
+        if (h.catKey && h.catKey !== ESTADO.cat) seleccionarMagnitud(h.catKey);
+        el.valor.value = String(h.valor).replace(".", ",");
+        el.origen.value = h.de; el.destino.value = h.a;
+        convertirAhora(false);
+        toast("Conversión recuperada del historial");
+      });
+      fila.querySelector(".hrow__del").addEventListener("click", function (e) {
+        e.stopPropagation();
+        historial.splice(indice, 1);
+        guardarHistorial(); pintarHistorial();
+        toast("Registro eliminado");
+      });
+      el.histList.appendChild(fila);
+    });
+  }
+  function limpiarHistorial() {
+    if (!historial.length) { toast("El historial ya está vacío"); return; }
+    historial = []; guardarHistorial(); pintarHistorial(); toast("Historial limpiado");
+  }
+  $("clearHist").addEventListener("click", limpiarHistorial);
+  $("histClear").addEventListener("click", limpiarHistorial);
+
+  function textoHistorial() {
+    if (!historial.length) return "";
+    return historial.map(function (h, i) {
+      return (i + 1) + ". " + h.hora + " · " + h.cat + ": " + h.texto;
+    }).join("\n");
+  }
+  $("histExport").addEventListener("click", function () {
+    const texto = textoHistorial();
+    if (!texto) { toast("No hay conversiones para exportar"); return; }
+    function descargar() {
+      try {
+        const blob = new Blob(["ConverTech · historial de la sesión\n\n" + texto + "\n"], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "historial-convertech.txt";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+        toast("Historial exportado como historial-convertech.txt");
+      } catch (e) { copiar(); }
+    }
+    function copiar() {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = texto; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand("copy"); document.body.removeChild(ta);
+        ok ? toast("Historial copiado al portapapeles") : toast("No se pudo exportar en este navegador");
+      } catch (e) { toast("No se pudo exportar en este navegador"); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(function () { toast("Historial copiado · descargando archivo…"); descargar(); })
+        .catch(function () { descargar(); });
+    } else descargar();
+  });
+
+  /* ================= ACCIONES ================= */
+  $("convertBtn").addEventListener("click", function () { convertirAhora(true); });
+  function invertir() {
+    const d = el.origen.value; el.origen.value = el.destino.value; el.destino.value = d;
+    convertirAhora(false);
+  }
+  $("swapBtn").addEventListener("click", invertir);
+  $("resetBtn").addEventListener("click", function () {
+    el.valor.value = ""; limpiarHint(); estadoVacio("Escribe un valor para ejecutar la conversión.");
+    el.valor.focus(); toast("Listo para una nueva conversión");
+  });
+  $("copyBtn").addEventListener("click", function () {
+    if (!ESTADO.ultimo) { toast("Todavía no hay un resultado para copiar"); return; }
+    const u = ESTADO.ultimo;
+    const txt = fmt(u.valor, u.dec) + " " + u.de + " = " + fmt(u.res, u.dec) + " " + u.a;
+    function ok() { toast("Copiado: " + txt); }
+    function manual() {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        const exito = document.execCommand("copy"); document.body.removeChild(ta);
+        exito ? ok() : toast("Este navegador no permite copiar");
+      } catch (e) { toast("Este navegador no permite copiar"); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok).catch(manual);
+    else manual();
+  });
+
+  el.valor.addEventListener("input", function () { convertirAhora(false); });
+  el.origen.addEventListener("change", function () {
+    if (el.origen.value === el.destino.value) {
+      const otra = DATA[ESTADO.cat].unidades.map(function (u) { return u.s; }).filter(function (s) { return s !== el.origen.value; });
+      if (otra.length) el.destino.value = otra[0];
+    }
+    convertirAhora(false);
+  });
+  el.destino.addEventListener("change", function () { convertirAhora(false); });
+  el.valor.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); convertirAhora(true); } });
+  document.addEventListener("keydown", function (e) {
+    if (e.altKey && (e.key === "s" || e.key === "S")) { e.preventDefault(); invertir(); }
+  });
+
+  document.querySelectorAll(".pill-btn[data-dec]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll(".pill-btn[data-dec]").forEach(function (x) { x.classList.remove("is-active"); });
+      b.classList.add("is-active");
+      ESTADO.dec = b.dataset.dec;
+      el.decBadge.textContent = b.dataset.dec === "auto" ? "Auto" : b.dataset.dec + " dec";
+      convertirAhora(false);
+    });
+  });
+
+  /* ================= ARRANQUE ================= */
+  historial = Array.isArray(cargarHistorial()) ? cargarHistorial() : [];
+  pintarMenu();
+  pintarPopMagnitudes();
+  seleccionarMagnitud("longitud");
+  pintarHistorial();
+
+  cargarUsuarios();
+  const sesion = leer("convertech-sesion");
+  const usuarioSesion = sesion ? buscarUsuario(sesion) : null;
+  if (usuarioSesion) { ESTADO.usuario = usuarioSesion.nombre; ESTADO.correo = usuarioSesion.correo; abrirApp(); }
+  else { el.loginUser.focus(); }
+})();
+</script>
+</body>
+</html>

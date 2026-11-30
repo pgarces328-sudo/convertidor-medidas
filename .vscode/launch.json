@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Depurar convertidor.py",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/convertidor.py",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Depurar pruebas (--autotest)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/convertidor.py",
+      "args": ["--autotest"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Abrir la app en Chrome",
+      "type": "chrome",
+      "request": "launch",
+      "file": "${workspaceFolder}/index.html"
+    }
+  ]
+}
